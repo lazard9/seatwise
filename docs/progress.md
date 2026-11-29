@@ -40,12 +40,12 @@ At the end: 134 backend tests, 127 frontend tests.
 2. [x] Event fields: tags, participants, rich text description sanitized on the server. 252 backend tests
 3. [x] Public list: published only (cancelled stay readable by link), filters (category, tag, city, organizer, person, date, price, seats), `when=upcoming|past`, sort, pagination, `/events/cities`, `/events/tags`. 293 backend tests
 4. [x] Frontend: home page grid (3, 4 or 6 columns) with filters in the URL, archive, event page; minimal typographic design. 153 frontend tests
-5. [ ] Image upload pipeline: content check, resize, WebP, EXIF stripped, local storage and Cloudinary behind a protocol, placeholders. The Cloudinary keys are in the git-ignored root `.env`; copy them to `backend/.env` in this step
+5. [x] Image upload pipeline: content check, pixel limit, EXIF orientation, resize, WebP without metadata; local storage and Cloudinary behind one protocol; ownership check, release of replaced images, cleanup of unused uploads. Placeholder is the category motif. 339 backend tests
 6. [ ] Frontend: organizer pages, my events, event form with rich text editor (h2 to h4), tags with suggestions, participants, image upload
 
 ## Next step
 
-Phase 2, step 5: image upload pipeline (content check, resize, WebP, EXIF stripped), local storage and Cloudinary behind one protocol. Copy the Cloudinary keys from the root `.env` to `backend/.env`.
+Phase 2, step 6: organizer pages (my events, event form with the TipTap editor limited to h2 to h4, tags with suggestions, participants, image upload, publish and cancel).
 
 ## Local environment
 
@@ -53,4 +53,5 @@ Phase 2, step 5: image upload pipeline (content check, resize, WebP, EXIF stripp
 - Python 3.14 through `uv`. Node 26 through nvm.
 - Backend: `cd backend`, `uv run uvicorn app.main:create_app --factory --reload`.
 - Demo accounts: `cd backend`, `uv run python -m scripts.seed_users --password <password>`.
+- Images: `backend/.env` has `IMAGE_STORAGE=cloudinary` with the Cloudinary keys; set it to `local` to keep files in `backend/media`.
 - Frontend: `cd frontend`, `npm run dev`.
