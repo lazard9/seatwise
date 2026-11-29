@@ -5,12 +5,15 @@ description = "Seatwise API: FastAPI and MongoDB"
 requires-python = ">=3.14"
 dependencies = [
     "argon2-cffi>=25.1.0",
+    "cloudinary>=1.47.0",
     "email-validator>=2.4.0",
     "fastapi>=0.165.0",
     "nh3>=0.3.8",
+    "pillow>=13.0.0",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
     "pymongo>=4.20.1",
+    "python-multipart>=0.0.34",
     "uvicorn[standard]>=0.54.0",
 ]
 

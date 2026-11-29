@@ -45,6 +45,16 @@ class Conflict(DomainError):
     default_code = "CONFLICT"
 
 
+class PayloadTooLarge(DomainError):
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
+    default_code = "PAYLOAD_TOO_LARGE"
+
+
+class UnsupportedMediaType(DomainError):
+    status_code = status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+    default_code = "UNSUPPORTED_MEDIA_TYPE"
+
+
 class Unprocessable(DomainError):
     """Input that is well formed but breaks a rule that needs the current time or data."""
 

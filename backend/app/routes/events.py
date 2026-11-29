@@ -8,6 +8,7 @@ from app.models.common import Page
 from app.models.events import EventListQuery, EventPublic, EventWrite
 from app.services import events as events_service
 from app.services.events import serialize_event
+from app.storage.dependencies import Storages
 from app.utils.time import utcnow
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -16,7 +17,7 @@ router = APIRouter(prefix="/events", tags=["events"])
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_event(data: EventWrite, user: OrganizerUser, db: Database) -> EventPublic:
     """Create a draft. The caller becomes its organizer."""
-    return serialize_event(await events_service.create_event(db.events, data, user))
+    return serialize_event(await events_service.create_event(db, data, user))
 
 
 @router.get("")
@@ -62,10 +63,11 @@ async def get_event(event_id: str, user: OptionalUser, db: Database) -> EventPub
 
 @router.put("/{event_id}")
 async def update_event(
-    event_id: str, data: EventWrite, user: OrganizerUser, db: Database
+    event_id: str, data: EventWrite, user: OrganizerUser, db: Database, storages: Storages
 ) -> EventPublic:
     """Replace the editable fields. Organizer of the event or admin."""
-    return serialize_event(await events_service.update_event(db.events, event_id, data, user))
+    doc = await events_service.update_event(db, storages, event_id, data, user)
+    return serialize_event(doc)
 
 
 @router.post("/{event_id}/publish")
@@ -80,6 +82,6 @@ async def cancel_event(event_id: str, user: OrganizerUser, db: Database) -> Even
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_event(event_id: str, _admin: AdminUser, db: Database) -> None:
+async def delete_event(event_id: str, _admin: AdminUser, db: Database, storages: Storages) -> None:
     """Admin only, and only for an event without reservations."""
-    await events_service.delete_event(db, event_id)
+    await events_service.delete_event(db, storages, event_id)

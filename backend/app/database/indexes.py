@@ -23,6 +23,13 @@ INDEXES: dict[str, list[IndexModel]] = {
         # Multikey indexes: one entry per tag and per participant.
         IndexModel([("tags", ASCENDING)], name="tags"),
         IndexModel([("participants.key", ASCENDING)], name="participants_key"),
+        # Is this upload still used by an event?
+        IndexModel([("image", ASCENDING)], name="image"),
+    ],
+    "uploads": [
+        IndexModel([("url", ASCENDING)], unique=True, name="url_unique"),
+        # The cleanup looks for uploads nobody has touched for a while.
+        IndexModel([("touched_at", ASCENDING)], name="touched_at"),
     ],
     "reservations": [
         # Cancel and delete look up the reservations of one event.

@@ -24,6 +24,7 @@ from app.models.events import (
     When,
 )
 from app.models.users import Role
+from app.services.uploads import Storages, claim_image, release_image
 from app.services.users import UserDoc
 from app.utils.html import html_to_text
 from app.utils.slugs import slugify
@@ -100,7 +101,7 @@ def _not_found() -> NotFound:
 def _stored_fields(data: EventWrite) -> EventDoc:
     """The editable fields as stored, plus what the backend derives from them."""
     return {
-        **data.model_dump(),
+        **data.model_dump(exclude={"image"}),
         "category": data.category.value,
         "participants": [
             {"name": p.name, "role": p.role, "key": slugify(p.name)} for p in data.participants
@@ -122,16 +123,27 @@ async def _free_slug(events: Events, base: str) -> str:
     return f"{base}-{number}"
 
 
-async def create_event(events: Events, data: EventWrite, organizer: UserDoc) -> EventDoc:
+async def _image_fields(
+    db: Db, url: str | None, owner_id: ObjectId, actor: UserDoc
+) -> dict[str, str | None]:
+    """`image` and the internal `image_public_id` for an event that will show `url`."""
+    if url is None:
+        return {"image": None, "image_public_id": None}
+    upload = await claim_image(db.uploads, url, owner_id, actor)
+    return {"image": upload["url"], "image_public_id": upload["storage_id"]}
+
+
+async def create_event(db: Db, data: EventWrite, organizer: UserDoc) -> EventDoc:
     """Create a draft owned by the caller. The slug comes from the title and never changes."""
+    events = db.events
     now = utcnow()
     if data.starts_at <= now:
         raise Unprocessable("The event must start in the future", code="STARTS_IN_PAST")
 
     doc: EventDoc = {
         **_stored_fields(data),
+        **await _image_fields(db, data.image, organizer["_id"], organizer),
         "seats_taken": 0,
-        "image": None,
         "status": EventStatus.DRAFT.value,
         "organizer_id": organizer["_id"],
         # Copied, so lists need no lookup. Display names cannot be changed yet.
@@ -285,13 +297,23 @@ async def _get_for_change(events: Events, event_id: str, user: UserDoc) -> Event
     return doc
 
 
-async def update_event(events: Events, event_id: str, data: EventWrite, user: UserDoc) -> EventDoc:
-    """Replace the editable fields. The slug, status, seats and ratings stay as they are."""
+async def update_event(
+    db: Db, storages: Storages, event_id: str, data: EventWrite, user: UserDoc
+) -> EventDoc:
+    """Replace the editable fields. The slug, status, seats and ratings stay as they are.
+
+    A replaced or removed image is deleted unless another event still uses it.
+    """
+    events = db.events
     doc = await _get_for_change(events, event_id, user)
     if doc["status"] == EventStatus.CANCELLED.value:
         raise Conflict("A cancelled event cannot be edited", code="EVENT_CANCELLED")
 
     changes = {**_stored_fields(data), "updated_at": utcnow()}
+    old_image = doc.get("image")
+    if data.image != old_image:
+        # An unchanged image is not checked again: an admin may have set it.
+        changes.update(await _image_fields(db, data.image, doc["organizer_id"], user))
     # The conditions are checked by the write itself, so a reservation or a cancel that
     # lands between the read above and this update cannot be overwritten.
     updated = await events.find_one_and_update(
@@ -304,6 +326,8 @@ async def update_event(events: Events, event_id: str, data: EventWrite, user: Us
         return_document=ReturnDocument.AFTER,
     )
     if updated is not None:
+        if old_image != updated.get("image"):
+            await release_image(db, storages, old_image)
         return updated
 
     current = await events.find_one({"_id": doc["_id"]})
@@ -366,21 +390,27 @@ class _DeleteOutcome(StrEnum):
     HAS_RESERVATIONS = "has_reservations"
 
 
-async def delete_event(db: Db, event_id: str) -> None:
-    """Delete an event that never had a reservation. Callers check the admin role."""
+async def delete_event(db: Db, storages: Storages, event_id: str) -> None:
+    """Delete an event that never had a reservation, then its image unless another event
+    uses it. Callers check the admin role."""
     oid: ObjectId = parse_object_id(event_id, what="event id")
 
-    async def delete(session: AsyncClientSession) -> _DeleteOutcome:
+    async def delete(session: AsyncClientSession) -> tuple[_DeleteOutcome, str | None]:
         # Read inside the transaction: a reservation commit also writes the event,
         # so it conflicts with this delete and one of the two is retried.
-        if await db.events.find_one({"_id": oid}, {"_id": 1}, session=session) is None:
-            return _DeleteOutcome.MISSING
+        event = await db.events.find_one({"_id": oid}, {"image": 1}, session=session)
+        if event is None:
+            return _DeleteOutcome.MISSING, None
         if await db.reservations.find_one({"event_id": oid}, {"_id": 1}, session=session):
-            return _DeleteOutcome.HAS_RESERVATIONS
+            return _DeleteOutcome.HAS_RESERVATIONS, None
         await db.events.delete_one({"_id": oid}, session=session)
-        return _DeleteOutcome.DELETED
+        return _DeleteOutcome.DELETED, event.get("image")
 
-    outcome = await run_in_transaction(db, delete)
+    outcome, image = await run_in_transaction(db, delete)
+    if outcome is _DeleteOutcome.DELETED:
+        # Outside the transaction: a file in storage cannot be rolled back.
+        await release_image(db, storages, image)
+        return
     if outcome is _DeleteOutcome.MISSING:
         raise _not_found()
     if outcome is _DeleteOutcome.HAS_RESERVATIONS:

@@ -53,7 +53,7 @@ async def make_event(db: Db, status: str = "draft", **changes: Any) -> dict[str,
     owner = await db.users.find_one({"email": OWNER}) or await make_user(
         db, email=OWNER, role=Role.ORGANIZER, display_name="Owner"
     )
-    event = await create_event(db.events, EventWrite(**payload()), owner)
+    event = await create_event(db, EventWrite(**payload()), owner)
     changes = {"status": status, **changes}
     await db.events.update_one({"_id": event["_id"]}, {"$set": changes})
     return {**event, **changes}

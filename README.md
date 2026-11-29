@@ -59,15 +59,15 @@ Other roles get 403 `FORBIDDEN_ROLE`. A new role applies on the user's next requ
 | GET | `/events` | Published events, one page (see below). `mine=true` lists the caller's own events in every status instead; 401 without sign-in |
 | GET | `/events/cities` | Cities of published events, past ones included, in alphabetical order (Č sorts with C) |
 | GET | `/events/tags` | Tags of published events, most used first. `limit` 1 to 100, default 50 |
-| POST | `/events` | Organizer or admin. 201 with a `draft` owned by the caller. 422 `STARTS_IN_PAST` |
+| POST | `/events` | Organizer or admin. 201 with a `draft` owned by the caller. 422 `STARTS_IN_PAST` or `UNKNOWN_IMAGE`, 403 `IMAGE_NOT_OWNED` |
 | GET | `/events/{id}` | 200 with the event. 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
 | GET | `/events/by-slug/{slug}` | Same as above, by slug |
-| PUT | `/events/{id}` | Replaces the editable fields. 403 `NOT_EVENT_OWNER` or `EVENT_PAST`, 409 `CAPACITY_BELOW_SEATS_TAKEN` or `EVENT_CANCELLED` |
+| PUT | `/events/{id}` | Replaces the editable fields. 403 `NOT_EVENT_OWNER`, `EVENT_PAST` or `IMAGE_NOT_OWNED`, 409 `CAPACITY_BELOW_SEATS_TAKEN` or `EVENT_CANCELLED`, 422 `UNKNOWN_IMAGE` |
 | POST | `/events/{id}/publish` | Draft to published. 400 `INVALID_TRANSITION` |
 | POST | `/events/{id}/cancel` | Cancels the event and its confirmed reservations. 400 `INVALID_TRANSITION` |
 | DELETE | `/events/{id}` | Admin only. 204. 409 `EVENT_HAS_RESERVATIONS` |
 
-Body for create and edit: `title` (3 to 120), `description` (HTML from the rich text editor, up to 20000 characters; see below), `category` (`music`, `theatre`, `talk`, `workshop`, `sport`, `festival`, `other`), `city`, `venue`, optional `address`, `starts_at` and `ends_at` with a UTC offset (end after start), `capacity` (1 to 100000), `price` in RSD (0 or more, 0 means free), `tags` (up to 10, each 2 to 30 characters; stored lowercased with spaces collapsed, duplicates dropped), `participants` (up to 20 of `{name, role}`; name 2 to 80, role optional, up to 40). The organizer, status, seats and ratings are set by the backend; such fields in the body are ignored.
+Body for create and edit: `title` (3 to 120), `description` (HTML from the rich text editor, up to 20000 characters; see below), `category` (`music`, `theatre`, `talk`, `workshop`, `sport`, `festival`, `other`), `city`, `venue`, optional `address`, `starts_at` and `ends_at` with a UTC offset (end after start), `capacity` (1 to 100000), `price` in RSD (0 or more, 0 means free), `tags` (up to 10, each 2 to 30 characters; stored lowercased with spaces collapsed, duplicates dropped), `participants` (up to 20 of `{name, role}`; name 2 to 80, role optional, up to 40), optional `image` (a URL returned by `POST /images`; `null` shows the category motif). The organizer, status, seats and ratings are set by the backend; such fields in the body are ignored.
 
 Visibility: published and cancelled events are public, so a link to a cancelled event shows that it was cancelled. Drafts are visible only to their organizer and admins; for anyone else they are 404. Change rules:
 
@@ -96,7 +96,20 @@ Query parameters of `GET /events`, all optional and combined with AND:
 
 Cancelled events are never listed, but stay readable by id and slug.
 
-The response adds `seats_left`, `is_past` (true once `ends_at` has passed) and `organizer_name`. `image` is `null` until image uploads arrive.
+The response adds `seats_left`, `is_past` (true once `ends_at` has passed) and `organizer_name`.
+
+### Images
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/images` | Organizer or admin. One image as the multipart field `file`. 201 with `{"url": "..."}`. 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_IMAGE_TYPE`, 400 `EMPTY_FILE`, `INVALID_IMAGE` or `IMAGE_TOO_LARGE` |
+
+- The type comes from the file's first bytes, not its name or declared type. JPEG, PNG and WebP up to 5 MB are accepted.
+- The image is decoded, turned upright from its EXIF orientation, shrunk to at most 1600 px on the longest side and saved as WebP. Re-encoding drops all metadata, GPS location included. More than 40 megapixels is refused before decoding.
+- An event may use an image only if its organizer uploaded it; an admin may set any upload.
+- A replaced or removed image is deleted, and so is the image of a deleted event, unless another event still uses it. Uploads that no event has used for 24 hours are deleted by a background task every 6 hours.
+- Files go to local storage (`backend/media`, served at `/media`) or to Cloudinary, as `IMAGE_STORAGE` says. Each upload records its storage, so a switch later still deletes older files from where they live.
+- An event without an image shows its category motif in the browser.
 
 ### Health
 
@@ -139,7 +152,7 @@ uv run uvicorn app.main:create_app --factory --reload
 - Swagger UI: <http://localhost:8000/docs>
 - Health check: <http://localhost:8000/health>
 
-The app refuses to start without a `JWT_SECRET` of at least 32 bytes.
+The app refuses to start without a `JWT_SECRET` of at least 32 bytes, and with `IMAGE_STORAGE=cloudinary` but a missing Cloudinary key.
 
 Registration always creates an attendee. To get other roles (from `backend/`):
 

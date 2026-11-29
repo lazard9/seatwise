@@ -95,6 +95,11 @@ City = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Venue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 AddressText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Address = Annotated[AddressText | None, BeforeValidator(_blank_to_none)]
+# The URL `POST /images` returned. The service checks it belongs to a known upload.
+ImageUrlText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
+]
+ImageUrl = Annotated[ImageUrlText | None, BeforeValidator(_blank_to_none)]
 # A time without an offset is ambiguous, so it is rejected instead of guessed.
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 Capacity = Annotated[int, Field(ge=1, le=CAPACITY_MAX)]
@@ -139,6 +144,8 @@ class EventWrite(BaseModel):
     price: Price = 0
     tags: Tags = []
     participants: Annotated[list[ParticipantWrite], Field(max_length=PARTICIPANTS_MAX)] = []
+    # None shows the category motif instead.
+    image: ImageUrl = None
 
     @model_validator(mode="after")
     def _ends_after_start(self) -> Self:

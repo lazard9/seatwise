@@ -7,7 +7,16 @@ from tests.conftest import TEST_SECRET
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("JWT_SECRET", "CORS_ORIGINS", "MONGODB_URL", "DATABASE_NAME"):
+    for name in (
+        "JWT_SECRET",
+        "CORS_ORIGINS",
+        "MONGODB_URL",
+        "DATABASE_NAME",
+        "IMAGE_STORAGE",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -40,3 +49,30 @@ def test_splits_comma_separated_cors_origins(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173, https://seatwise.example ,")
     settings = Settings(_env_file=None, jwt_secret=TEST_SECRET)
     assert settings.cors_origins == ["http://localhost:5173", "https://seatwise.example"]
+
+
+def test_local_image_storage_is_the_default() -> None:
+    assert Settings(_env_file=None, jwt_secret=TEST_SECRET).image_storage == "local"
+
+
+def test_refuses_cloudinary_storage_without_its_keys() -> None:
+    with pytest.raises(ValidationError, match="CLOUDINARY_API_SECRET"):
+        Settings(
+            _env_file=None,
+            jwt_secret=TEST_SECRET,
+            image_storage="cloudinary",
+            cloudinary_cloud_name="cloud",
+            cloudinary_api_key="key",
+        )
+
+
+def test_accepts_cloudinary_storage_with_its_keys() -> None:
+    settings = Settings(
+        _env_file=None,
+        jwt_secret=TEST_SECRET,
+        image_storage="cloudinary",
+        cloudinary_cloud_name="cloud",
+        cloudinary_api_key="key",
+        cloudinary_api_secret="secret",
+    )
+    assert settings.cloudinary_configured
