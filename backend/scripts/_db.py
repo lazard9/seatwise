@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -10,7 +10,7 @@ from app.database.indexes import ensure_indexes
 
 
 @asynccontextmanager
-async def open_database() -> AsyncIterator[AsyncDatabase[dict[str, Any]]]:
+async def open_database() -> AsyncGenerator[AsyncDatabase[dict[str, Any]]]:
     """The database from `backend/.env`, with every index in place, like the app at startup."""
     settings = get_settings()
     client = create_client(settings.mongodb_url, settings.mongodb_timeout_ms)

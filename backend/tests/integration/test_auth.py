@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from datetime import timedelta
 from typing import Any
 
@@ -179,7 +179,7 @@ async def test_me_with_a_valid_token_for_a_non_objectid_subject_is_401(
 
 
 @pytest.fixture
-async def guarded(app: FastAPI) -> AsyncIterator[AsyncClient]:
+async def guarded(app: FastAPI) -> AsyncGenerator[AsyncClient]:
     probe = FastAPI()
     probe.state = app.state  # same settings and database as the main app
     register_error_handlers(probe)
