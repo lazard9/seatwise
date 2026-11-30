@@ -60,7 +60,7 @@ Other roles get 403 `FORBIDDEN_ROLE`. A new role applies on the user's next requ
 | GET | `/events/cities` | Cities of published events, past ones included, in alphabetical order (Č sorts with C) |
 | GET | `/events/tags` | Tags of published events, most used first. `limit` 1 to 100, default 50 |
 | POST | `/events` | Organizer or admin. 201 with a `draft` owned by the caller. 422 `STARTS_IN_PAST` or `UNKNOWN_IMAGE`, 403 `IMAGE_NOT_OWNED` |
-| GET | `/events/{id}` | 200 with the event. 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
+| GET | `/events/{id}` | 200 with the event and `my_reservation` (`{id, seats}` of the caller's confirmed reservation, otherwise `null`). 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
 | GET | `/events/by-slug/{slug}` | Same as above, by slug |
 | PUT | `/events/{id}` | Replaces the editable fields. 403 `NOT_EVENT_OWNER`, `EVENT_PAST` or `IMAGE_NOT_OWNED`, 409 `CAPACITY_BELOW_SEATS_TAKEN` or `EVENT_CANCELLED`, 422 `UNKNOWN_IMAGE` |
 | POST | `/events/{id}/publish` | Draft to published. 400 `INVALID_TRANSITION` |
@@ -110,6 +110,21 @@ The response adds `seats_left`, `is_past` (true once `ends_at` has passed) and `
 - A replaced or removed image is deleted, and so is the image of a deleted event, unless another event still uses it. Uploads that no event has used for 24 hours are deleted by a background task every 6 hours.
 - Files go to local storage (`backend/media`, served at `/media`) or to Cloudinary, as `IMAGE_STORAGE` says. Each upload records its storage, so a switch later still deletes older files from where they live.
 - An event without an image shows its category motif in the browser.
+
+### Reservations
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/events/{id}/reservations` | Signed in. Body `{"seats": 1 to 6}`. 201 with the reservation. 409 `EVENT_FULL`, `ALREADY_RESERVED`, `EVENT_CANCELLED`, `EVENT_STARTED` or `EVENT_NOT_PUBLISHED`; 403 `OWN_EVENT` for the event's organizer |
+| POST | `/reservations/{id}/cancel` | The owner, before the event starts. 200 with the reservation, seats released. 409 `ALREADY_CANCELLED` or `EVENT_STARTED`; 404 `RESERVATION_NOT_FOUND` for anyone else |
+| GET | `/me/reservations` | Signed in. The caller's reservations, cancelled ones included, each with a short `event`. `when=upcoming` (default, soonest first) or `past` (latest first), `page`, `page_size` |
+| GET | `/events/{id}/reservations` | Organizer of the event or admin. Newest first, each with `user` (`id`, `display_name`, `email`). Optional `status=confirmed\|cancelled`, `page`, `page_size`. 403 `NOT_EVENT_OWNER` |
+
+A reservation: `id`, `event_id`, `seats`, `status` (`confirmed` or `cancelled`), `created_at`, `cancelled_at`, `cancelled_by` (`user`, `organizer` or `system`).
+
+- The seat check is one conditional update on the event inside a transaction: it raises `seats_taken` only while the new seats fit, then the reservation is inserted. Twelve requests for the last five seats give five reservations and seven `EVENT_FULL`; a test checks this.
+- One confirmed reservation per user and event, guarded by a unique partial index. After cancelling, the user may reserve again.
+- Cancelling an event cancels its confirmed reservations with `cancelled_by: organizer`; their seats stay taken, since the event is not happening.
 
 ### Health
 

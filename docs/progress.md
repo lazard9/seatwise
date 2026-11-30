@@ -9,7 +9,7 @@ Where the project stands. Update this file at the end of every work session and 
 | 0 | Skeleton | Done |
 | 1 | Auth and users | Done |
 | 2 | Events | Done |
-| 3 | Reservations | Not started |
+| 3 | Reservations | In progress |
 | 4 | Favorites | Not started |
 | 5 | Reviews | Not started |
 | 6 | Comments | Not started |
@@ -45,9 +45,15 @@ At the end: 134 backend tests, 127 frontend tests.
 
 At the end: 339 backend tests, 216 frontend tests.
 
+## Phase 3: Reservations (in progress)
+
+1. [x] Seed script: 14 sample events by the demo organizer, dated relative to today (`scripts.seed_events`)
+2. [x] Backend: reserve with an atomic seat check in a transaction, one confirmed reservation per user and event, cancel with seat release, "my reservations", the organizer's list per event, `my_reservation` on the event page; load test with twelve requests for five seats. 382 backend tests
+3. [ ] Frontend: reserve and cancel on the event page, `/me/reservations`, `/organizer/events/:id/reservations`
+
 ## Next step
 
-Phase 3: reservations. Atomic seat check in a transaction, cancel, the organizer's reservation list, "my reservations", and a concurrency test. A seed script with sample events would help to try it.
+Phase 3, step 3: reservations in the browser. Reserve and cancel on the event page, the "My reservations" page, and the organizer's reservation list linked from My events.
 
 ## Local environment
 
@@ -55,5 +61,6 @@ Phase 3: reservations. Atomic seat check in a transaction, cancel, the organizer
 - Python 3.14 through `uv`. Node 26 through nvm.
 - Backend: `cd backend`, `uv run uvicorn app.main:create_app --factory --reload`.
 - Demo accounts: `cd backend`, `uv run python -m scripts.seed_users --password <password>`.
+- Sample events: `uv run python -m scripts.seed_events` (after the demo accounts).
 - Images: `backend/.env` has `IMAGE_STORAGE=cloudinary` with the Cloudinary keys; set it to `local` to keep files in `backend/media`.
 - Frontend: `cd frontend`, `npm run dev`.
