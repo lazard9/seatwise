@@ -9,7 +9,7 @@ Where the project stands. Update this file at the end of every work session and 
 | 0 | Skeleton | Done |
 | 1 | Auth and users | Done |
 | 2 | Events | Done |
-| 3 | Reservations | In progress |
+| 3 | Reservations | Done |
 | 4 | Favorites | Not started |
 | 5 | Reviews | Not started |
 | 6 | Comments | Not started |
@@ -45,16 +45,18 @@ At the end: 134 backend tests, 127 frontend tests.
 
 At the end: 339 backend tests, 216 frontend tests.
 
-## Phase 3: Reservations (in progress)
+## Phase 3: Reservations (done)
 
 1. [x] Seed script: 14 sample events by the demo organizer, dated relative to today (`scripts.seed_events`)
 2. [x] Backend: reserve with an atomic seat check in a transaction, one confirmed reservation per user and event, cancel with seat release, "my reservations", the organizer's list per event, `my_reservation` on the event page; load test with twelve requests for five seats. 382 backend tests
 3. [x] Cancellation deadline per event (`cancellation_hours`: until the start, 24 or 48 hours before), chosen in the event form and shown on the event page. 392 backend tests, 217 frontend tests
-4. [ ] Frontend: reserve and cancel on the event page, `/me/reservations`, `/organizer/events/:id/reservations`
+4. [x] Frontend: reserve and cancel on the event page, `/me/reservations`, `/organizer/events/:id/reservations` with a status filter; links in the header and on My events. 239 frontend tests
+
+At the end: 393 backend tests, 239 frontend tests.
 
 ## Next step
 
-Phase 3, step 4: reservations in the browser. Reserve and cancel on the event page, the "My reservations" page, and the organizer's reservation list linked from My events.
+Phase 4: favorites. Add and remove with PUT and DELETE, the favorites list, `is_favorite` on event lists and pages, and a heart on cards that answers at once (optimistic update).
 
 ## Local environment
 

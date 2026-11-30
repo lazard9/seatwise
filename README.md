@@ -11,7 +11,7 @@ The project is built around the problems the domain forces:
 - **Rules that depend on time and history:** you can review only an event you attended, after it ended.
 - **Moderation:** comments written by one user, hidden by another.
 
-> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phase 2 (events) done: the event API with image uploads, the home page, archive and event page, and the organizer pages for creating, editing, publishing and cancelling events. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
+> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phases 1 and 2 done (auth, events with image uploads, organizer pages). Phase 3 (reservations) done: reserving with an atomic seat check, cancelling until the event's deadline, "my reservations" and the organizer's list. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
 
 ## Stack
 
@@ -196,9 +196,11 @@ App: <http://localhost:5173>. The backend must be running. Pages so far:
 | --- | --- |
 | `/` | everyone: upcoming events, filters in the URL, a grid of 3, 4 or 6 columns |
 | `/archive` | everyone: past events, latest first, the same filters |
-| `/events/:slug` | everyone: the event page; drafts only for their organizer and admins |
+| `/events/:slug` | everyone: the event page; drafts only for their organizer and admins. Signed-in users reserve 1 to 6 seats there and cancel until the deadline |
+| `/me/reservations` | signed in: upcoming and past reservations, cancel |
 | `/login`, `/register` | guests; `?redirect=/path` returns there after signing in |
 | `/organizer/events` | organizers and admins: their own events in every status, upcoming or past; publish and cancel |
+| `/organizer/events/:id/reservations` | the event's organizer and admins: who reserved, how many seats, filter by status |
 | `/organizer/events/new`, `/organizer/events/:id/edit` | organizers and admins: the event form with the rich text editor, tags, participants and image upload |
 | `/admin/users` | admins: search, role filter, pages and role changes |
 
