@@ -9,6 +9,8 @@ are moved into the past afterwards, so the archive has something to show.
 """
 
 import asyncio
+import io
+import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -298,14 +300,21 @@ async def seed_events(db: Db, now: datetime | None = None) -> list[tuple[str, st
     return results
 
 
+def print_results(results: list[tuple[str, str]]) -> None:
+    # A Windows console pipe encodes as cp1252, which has no Serbian letters.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
+    for title, outcome in results:
+        print(f"{outcome:8} {title}")
+
+
 async def main() -> None:
     async with open_database() as db:
         try:
             results = await seed_events(db)
         except LookupError as exc:
             raise SystemExit(str(exc)) from exc
-        for title, outcome in results:
-            print(f"{outcome:8} {title}")
+    print_results(results)
 
 
 if __name__ == "__main__":

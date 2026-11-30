@@ -1,3 +1,5 @@
+import io
+import sys
 from typing import Any
 
 import pytest
@@ -5,7 +7,7 @@ from httpx import AsyncClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.models.users import Role
-from scripts.seed_events import SAMPLES, seed_events
+from scripts.seed_events import SAMPLES, print_results, seed_events
 from scripts.seed_users import DEMO_USERS, seed_users
 from scripts.set_role import set_role
 from tests.helpers import DEFAULT_PASSWORD, login, make_user
@@ -84,3 +86,15 @@ async def test_seed_events_twice_skips_existing_titles(db: Db) -> None:
 
     assert {outcome for _, outcome in results} == {"exists"}
     assert await db.events.count_documents({}) == len(SAMPLES)
+
+
+def test_seed_events_report_survives_a_windows_console(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Windows console pipe encodes as cp1252, which has no "č"."""
+    raw = io.BytesIO()
+    console = io.TextIOWrapper(raw, encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", console)
+
+    print_results([("Večer kantautora", "created")])
+
+    console.flush()
+    assert "Večer kantautora" in raw.getvalue().decode("utf-8")
