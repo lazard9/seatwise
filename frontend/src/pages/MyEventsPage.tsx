@@ -127,6 +127,19 @@ function EventRows({ events }: { events: EventItem[] }) {
               </Link>
               <p className="text-small text-muted tabular-nums">
                 {event.seats_taken} of {event.capacity} seats taken
+                {event.status !== 'draft' && (
+                  <>
+                    {' · '}
+                    <Link
+                      to="/organizer/events/$id/reservations"
+                      params={{ id: event.id }}
+                      aria-label={`Reservations for ${event.title}`}
+                      className="text-ink underline decoration-rule underline-offset-4 hover:decoration-ink"
+                    >
+                      Reservations
+                    </Link>
+                  </>
+                )}
               </p>
             </div>
 

@@ -46,6 +46,9 @@ export function UserMenu() {
 
   return (
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+      <Link to="/me/reservations" className={linkClass}>
+        My reservations
+      </Link>
       {permissions.createEvent(user) && (
         <Link to="/organizer/events" className={linkClass}>
           My events

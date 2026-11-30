@@ -41,6 +41,13 @@ const MESSAGES: Record<string, string> = {
   INVALID_IMAGE: 'The file could not be read as an image.',
   IMAGE_TOO_LARGE: 'The image has too many pixels. Use a smaller one.',
   EMPTY_FILE: 'The file is empty.',
+  EVENT_FULL: 'Not enough seats are left for this many.',
+  ALREADY_RESERVED: 'You already have a reservation for this event.',
+  EVENT_STARTED: 'This event has already started.',
+  EVENT_NOT_PUBLISHED: 'This event is not published yet.',
+  OWN_EVENT: 'Organizers cannot reserve their own events.',
+  RESERVATION_NOT_FOUND: 'This reservation no longer exists.',
+  ALREADY_CANCELLED: 'This reservation is already cancelled.',
   CANCELLATION_CLOSED: 'The deadline for cancelling this reservation has passed.',
 }
 

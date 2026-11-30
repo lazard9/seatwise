@@ -78,7 +78,7 @@ describe('my events: list', () => {
     expect(calls[0]?.get('mine')).toBe('true')
     expect(calls[0]?.get('when')).toBe('upcoming')
     expect(within(row('Draft night')).getByText('Draft')).toBeInTheDocument()
-    expect(within(row('Jazz Night')).getByText('162 of 200 seats taken')).toBeInTheDocument()
+    expect(within(row('Jazz Night')).getByText(/162 of 200 seats taken/)).toBeInTheDocument()
     expect(within(row('Gone')).getByText('Cancelled')).toBeInTheDocument()
     // Only a draft can be published; a cancelled event has no actions.
     expect(within(row('Draft night')).getByRole('button', { name: 'Publish Draft night' })).toBeInTheDocument()

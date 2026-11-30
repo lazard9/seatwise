@@ -4,8 +4,9 @@ import DOMPurify from 'dompurify'
 import { type ReactNode, useMemo } from 'react'
 
 import { eventsKeys, getEventBySlug } from '../api/events'
-import type { EventItem } from '../api/types'
+import type { EventDetail, EventItem } from '../api/types'
 import { EventArt } from '../components/events/EventArt'
+import { ReservationPanel } from '../components/reservations/ReservationPanel'
 import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
 import { apiErrorCode, apiErrorMessage } from '../utils/apiErrors'
@@ -53,7 +54,7 @@ export function EventPage() {
   return <EventDetails event={query.data} />
 }
 
-function EventDetails({ event }: { event: EventItem }) {
+function EventDetails({ event }: { event: EventDetail }) {
   const description = useMemo(() => cleanDescription(event.description), [event.description])
   const user = useAuthStore((state) => state.user)
   const editable = canChangeEvent(user, event) && event.status !== 'cancelled'
@@ -157,6 +158,7 @@ function EventDetails({ event }: { event: EventItem }) {
             </Fact>
           )}
         </dl>
+        <ReservationPanel event={event} />
       </aside>
     </article>
   )

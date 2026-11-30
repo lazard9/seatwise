@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Category, EventItem, EventSort, EventWrite, Page } from './types'
+import type { Category, EventDetail, EventItem, EventSort, EventWrite, Page } from './types'
 
 export interface EventListParams {
   page?: number | undefined
@@ -24,13 +24,13 @@ export async function listEvents(params: EventListParams): Promise<Page<EventIte
   return data
 }
 
-export async function getEventBySlug(slug: string): Promise<EventItem> {
-  const { data } = await api.get<EventItem>(`/events/by-slug/${encodeURIComponent(slug)}`)
+export async function getEventBySlug(slug: string): Promise<EventDetail> {
+  const { data } = await api.get<EventDetail>(`/events/by-slug/${encodeURIComponent(slug)}`)
   return data
 }
 
-export async function getEvent(id: string): Promise<EventItem> {
-  const { data } = await api.get<EventItem>(`/events/${encodeURIComponent(id)}`)
+export async function getEvent(id: string): Promise<EventDetail> {
+  const { data } = await api.get<EventDetail>(`/events/${encodeURIComponent(id)}`)
   return data
 }
 

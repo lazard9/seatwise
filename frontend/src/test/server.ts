@@ -2,7 +2,15 @@ import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 
 import { API_URL } from '../api/client'
-import type { EventItem, Page, Role, TokenResponse, User } from '../api/types'
+import type {
+  EventDetail,
+  EventItem,
+  MyReservation,
+  Page,
+  Role,
+  TokenResponse,
+  User,
+} from '../api/types'
 
 /** Full URL of an API path, for MSW handlers. */
 export function apiUrl(path: string): string {
@@ -63,6 +71,39 @@ export function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     is_past: false,
     created_at: '2026-11-20T10:00:00Z',
     updated_at: '2026-11-20T10:00:00Z',
+    ...overrides,
+  }
+}
+
+/** An event as the event page gets it, with the caller's reservation. */
+export function makeEventDetail(overrides: Partial<EventDetail> = {}): EventDetail {
+  return { ...makeEvent(overrides), my_reservation: null, ...overrides }
+}
+
+export function makeMyReservation(overrides: Partial<MyReservation> = {}): MyReservation {
+  const event = makeEvent()
+  return {
+    id: 'r-1',
+    event_id: event.id,
+    seats: 2,
+    status: 'confirmed',
+    created_at: '2026-11-25T10:00:00Z',
+    cancelled_at: null,
+    cancelled_by: null,
+    event: {
+      id: event.id,
+      title: event.title,
+      slug: event.slug,
+      category: event.category,
+      city: event.city,
+      venue: event.venue,
+      starts_at: event.starts_at,
+      ends_at: event.ends_at,
+      image: event.image,
+      status: event.status,
+      is_past: event.is_past,
+      cancellation_hours: event.cancellation_hours,
+    },
     ...overrides,
   }
 }

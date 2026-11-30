@@ -117,3 +117,52 @@ export interface EventWrite {
   /** A URL from POST /images, or null for the category motif. */
   image: string | null
 }
+
+/** The caller's confirmed reservation for an event. */
+export interface MyReservationRef {
+  id: string
+  seats: number
+}
+
+/** One event as the event page gets it: adds what only the signed-in caller sees. */
+export interface EventDetail extends EventItem {
+  my_reservation: MyReservationRef | null
+}
+
+export const RESERVATION_STATUSES = ['confirmed', 'cancelled'] as const
+export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]
+export type CancelledBy = 'user' | 'organizer' | 'system'
+
+export interface Reservation {
+  id: string
+  event_id: string
+  seats: number
+  status: ReservationStatus
+  created_at: string
+  cancelled_at: string | null
+  cancelled_by: CancelledBy | null
+}
+
+/** A reservation in "my reservations", with what the list shows about its event. */
+export interface MyReservation extends Reservation {
+  event: Pick<
+    EventItem,
+    | 'id'
+    | 'title'
+    | 'slug'
+    | 'category'
+    | 'city'
+    | 'venue'
+    | 'starts_at'
+    | 'ends_at'
+    | 'image'
+    | 'status'
+    | 'is_past'
+    | 'cancellation_hours'
+  >
+}
+
+/** A row in the organizer's list for one event. */
+export interface EventReservation extends Reservation {
+  user: { id: string; display_name: string; email: string }
+}

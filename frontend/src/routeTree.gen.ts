@@ -13,13 +13,16 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeRouteRouteImport } from './routes/me/route'
 import { Route as OrganizerRouteRouteImport } from './routes/organizer/route'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
+import { Route as MeReservationsRouteImport } from './routes/me/reservations'
 import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer/events/index'
 import { Route as OrganizerEventsNewRouteImport } from './routes/organizer/events/new'
 import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer/events/$id.edit'
+import { Route as OrganizerEventsIdReservationsRouteImport } from './routes/organizer/events/$id.reservations'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,6 +42,11 @@ const ArchiveRoute = ArchiveRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRouteRoute = MeRouteRouteImport.update({
+  id: '/me',
+  path: '/me',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganizerRouteRoute = OrganizerRouteRouteImport.update({
@@ -61,6 +69,11 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
   path: '/events/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeReservationsRoute = MeReservationsRouteImport.update({
+  id: '/reservations',
+  path: '/reservations',
+  getParentRoute: () => MeRouteRoute,
+} as any)
 const OrganizerEventsIndexRoute = OrganizerEventsIndexRouteImport.update({
   id: '/events/',
   path: '/events/',
@@ -76,92 +89,117 @@ const OrganizerEventsIdEditRoute = OrganizerEventsIdEditRouteImport.update({
   path: '/events/$id/edit',
   getParentRoute: () => OrganizerRouteRoute,
 } as any)
+const OrganizerEventsIdReservationsRoute =
+  OrganizerEventsIdReservationsRouteImport.update({
+    id: '/events/$id/reservations',
+    path: '/events/$id/reservations',
+    getParentRoute: () => OrganizerRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/me': typeof MeRouteRouteWithChildren
   '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/reservations': typeof OrganizerEventsIdReservationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/me': typeof MeRouteRouteWithChildren
   '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events': typeof OrganizerEventsIndexRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/reservations': typeof OrganizerEventsIdReservationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/me': typeof MeRouteRouteWithChildren
   '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
   '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
+  '/organizer/events/$id/reservations': typeof OrganizerEventsIdReservationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/me'
     | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events/'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/reservations'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/me'
     | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/reservations'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/me'
     | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events/'
     | '/organizer/events/$id/edit'
+    | '/organizer/events/$id/reservations'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  MeRouteRoute: typeof MeRouteRouteWithChildren
   OrganizerRouteRoute: typeof OrganizerRouteRouteWithChildren
   ArchiveRoute: typeof ArchiveRoute
   LoginRoute: typeof LoginRoute
@@ -199,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/organizer': {
       id: '/organizer'
       path: '/organizer'
@@ -227,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me/reservations': {
+      id: '/me/reservations'
+      path: '/reservations'
+      fullPath: '/me/reservations'
+      preLoaderRoute: typeof MeReservationsRouteImport
+      parentRoute: typeof MeRouteRoute
+    }
     '/organizer/events/': {
       id: '/organizer/events/'
       path: '/events'
@@ -248,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsIdEditRouteImport
       parentRoute: typeof OrganizerRouteRoute
     }
+    '/organizer/events/$id/reservations': {
+      id: '/organizer/events/$id/reservations'
+      path: '/events/$id/reservations'
+      fullPath: '/organizer/events/$id/reservations'
+      preLoaderRoute: typeof OrganizerEventsIdReservationsRouteImport
+      parentRoute: typeof OrganizerRouteRoute
+    }
   }
 }
 
@@ -263,16 +322,29 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface MeRouteRouteChildren {
+  MeReservationsRoute: typeof MeReservationsRoute
+}
+
+const MeRouteRouteChildren: MeRouteRouteChildren = {
+  MeReservationsRoute: MeReservationsRoute,
+}
+
+const MeRouteRouteWithChildren =
+  MeRouteRoute._addFileChildren(MeRouteRouteChildren)
+
 interface OrganizerRouteRouteChildren {
   OrganizerEventsNewRoute: typeof OrganizerEventsNewRoute
   OrganizerEventsIndexRoute: typeof OrganizerEventsIndexRoute
   OrganizerEventsIdEditRoute: typeof OrganizerEventsIdEditRoute
+  OrganizerEventsIdReservationsRoute: typeof OrganizerEventsIdReservationsRoute
 }
 
 const OrganizerRouteRouteChildren: OrganizerRouteRouteChildren = {
   OrganizerEventsNewRoute: OrganizerEventsNewRoute,
   OrganizerEventsIndexRoute: OrganizerEventsIndexRoute,
   OrganizerEventsIdEditRoute: OrganizerEventsIdEditRoute,
+  OrganizerEventsIdReservationsRoute: OrganizerEventsIdReservationsRoute,
 }
 
 const OrganizerRouteRouteWithChildren = OrganizerRouteRoute._addFileChildren(
@@ -282,6 +354,7 @@ const OrganizerRouteRouteWithChildren = OrganizerRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  MeRouteRoute: MeRouteRouteWithChildren,
   OrganizerRouteRoute: OrganizerRouteRouteWithChildren,
   ArchiveRoute: ArchiveRoute,
   LoginRoute: LoginRoute,

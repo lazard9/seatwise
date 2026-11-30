@@ -134,3 +134,8 @@ export function fromEventTimeInput(value: string): string {
   instant = reading - (wallClockAsUtc(instant) - instant)
   return new Date(instant).toISOString()
 }
+
+/** The last moment a reservation can be cancelled: the start minus the event's hours. */
+export function cancellationDeadline(startsAt: string, hours: number): Date {
+  return new Date(new Date(startsAt).getTime() - hours * 60 * 60 * 1000)
+}
