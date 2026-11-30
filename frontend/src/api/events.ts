@@ -29,6 +29,23 @@ export async function getEventBySlug(slug: string): Promise<EventItem> {
   return data
 }
 
+export async function getEvent(id: string): Promise<EventItem> {
+  const { data } = await api.get<EventItem>(`/events/${encodeURIComponent(id)}`)
+  return data
+}
+
+/** Draft to published. */
+export async function publishEvent(id: string): Promise<EventItem> {
+  const { data } = await api.post<EventItem>(`/events/${encodeURIComponent(id)}/publish`)
+  return data
+}
+
+/** Cancels the event and every reservation on it. */
+export async function cancelEvent(id: string): Promise<EventItem> {
+  const { data } = await api.post<EventItem>(`/events/${encodeURIComponent(id)}/cancel`)
+  return data
+}
+
 export async function listCities(): Promise<string[]> {
   const { data } = await api.get<string[]>('/events/cities')
   return data
@@ -44,6 +61,7 @@ export const eventsKeys = {
   all: ['events'] as const,
   list: (params: EventListParams) => ['events', 'list', params] as const,
   bySlug: (slug: string) => ['events', 'slug', slug] as const,
+  detail: (id: string) => ['events', 'id', id] as const,
   cities: ['events', 'cities'] as const,
   tags: (limit: number) => ['events', 'tags', limit] as const,
 }

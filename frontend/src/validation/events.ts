@@ -46,3 +46,11 @@ export const eventSearchFormSchema = z.object({
 })
 
 export type EventSearchFormValues = z.infer<typeof eventSearchFormSchema>
+
+/** Search params of `/organizer/events`: upcoming or past, and the page. */
+export const myEventsSearchSchema = z.object({
+  when: z.enum(['upcoming', 'past']).optional().catch(undefined),
+  page: z.number().int().min(1).optional().catch(undefined),
+})
+
+export type MyEventsSearch = z.infer<typeof myEventsSearchSchema>

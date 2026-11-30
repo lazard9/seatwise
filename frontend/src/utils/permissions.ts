@@ -27,6 +27,8 @@ export const permissions = {
     isAdmin(viewer) || ownsEvent(viewer, organizerId),
   cancelEvent: (viewer: Viewer, organizerId: string) =>
     isAdmin(viewer) || ownsEvent(viewer, organizerId),
+  /** After an event ends, organizers can no longer edit or cancel it. */
+  changeEndedEvent: (viewer: Viewer) => isAdmin(viewer),
   deleteEvent: (viewer: Viewer) => isAdmin(viewer),
   /** Organizers reserve and review only other organizers' events. */
   reserve: (viewer: Viewer, organizerId: string) =>

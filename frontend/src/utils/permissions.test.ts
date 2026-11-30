@@ -20,6 +20,11 @@ const MATRIX: Row[] = [
   ['see drafts', (v) => permissions.seeDrafts(v, OWN_EVENT), [true, true, false, false, false]],
   ['edit event', (v) => permissions.editEvent(v, OWN_EVENT), [true, true, false, false, false]],
   ['cancel event', (v) => permissions.cancelEvent(v, OWN_EVENT), [true, true, false, false, false]],
+  [
+    'change an ended event',
+    (v) => permissions.changeEndedEvent(v),
+    [true, false, false, false, false],
+  ],
   ['delete event', (v) => permissions.deleteEvent(v), [true, false, false, false, false]],
   ['reserve seats', (v) => permissions.reserve(v, OWN_EVENT), [true, false, true, true, false]],
   [

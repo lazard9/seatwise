@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrganizerRouteRouteImport } from './routes/organizer/route'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
+import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer/events/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,6 +39,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizerRouteRoute = OrganizerRouteRouteImport.update({
+  id: '/organizer',
+  path: '/organizer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -52,68 +59,86 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
   path: '/events/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrganizerEventsIndexRoute = OrganizerEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
+  getParentRoute: () => OrganizerRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events/': typeof OrganizerEventsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events': typeof OrganizerEventsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/organizer': typeof OrganizerRouteRouteWithChildren
   '/archive': typeof ArchiveRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events/': typeof OrganizerEventsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/organizer'
     | '/archive'
     | '/login'
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  OrganizerRouteRoute: typeof OrganizerRouteRouteWithChildren
   ArchiveRoute: typeof ArchiveRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
@@ -150,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizer': {
+      id: '/organizer'
+      path: '/organizer'
+      fullPath: '/organizer'
+      preLoaderRoute: typeof OrganizerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
@@ -171,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/organizer/events/': {
+      id: '/organizer/events/'
+      path: '/events'
+      fullPath: '/organizer/events/'
+      preLoaderRoute: typeof OrganizerEventsIndexRouteImport
+      parentRoute: typeof OrganizerRouteRoute
+    }
   }
 }
 
@@ -186,9 +225,22 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
   AdminRouteRouteChildren,
 )
 
+interface OrganizerRouteRouteChildren {
+  OrganizerEventsIndexRoute: typeof OrganizerEventsIndexRoute
+}
+
+const OrganizerRouteRouteChildren: OrganizerRouteRouteChildren = {
+  OrganizerEventsIndexRoute: OrganizerEventsIndexRoute,
+}
+
+const OrganizerRouteRouteWithChildren = OrganizerRouteRoute._addFileChildren(
+  OrganizerRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  OrganizerRouteRoute: OrganizerRouteRouteWithChildren,
   ArchiveRoute: ArchiveRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,

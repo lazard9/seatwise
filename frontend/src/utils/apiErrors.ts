@@ -26,6 +26,11 @@ const MESSAGES: Record<string, string> = {
   CANNOT_CHANGE_OWN_ROLE: 'You cannot change your own role.',
   USER_NOT_FOUND: 'This user no longer exists.',
   FORBIDDEN_ROLE: 'You do not have permission to do this.',
+  EVENT_NOT_FOUND: 'This event no longer exists.',
+  NOT_EVENT_OWNER: 'Only the organizer of this event can change it.',
+  EVENT_PAST: 'This event has ended and can no longer be changed.',
+  EVENT_CANCELLED: 'This event was cancelled and can no longer be changed.',
+  INVALID_TRANSITION: 'The event changed in the meantime. Reload the page.',
 }
 
 export function apiErrorMessage(error: unknown): string {
