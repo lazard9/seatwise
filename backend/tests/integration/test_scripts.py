@@ -1,9 +1,11 @@
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.models.users import Role
+from scripts.seed_events import SAMPLES, seed_events
 from scripts.seed_users import DEMO_USERS, seed_users
 from scripts.set_role import set_role
 from tests.helpers import DEFAULT_PASSWORD, login, make_user
@@ -50,3 +52,35 @@ async def test_set_role_promotes_an_existing_account(db: Db) -> None:
 
 async def test_set_role_reports_an_unknown_email(db: Db) -> None:
     assert await set_role(db, "nobody@example.com", Role.ADMIN) is False
+
+
+async def test_seed_events_needs_the_demo_organizer(db: Db) -> None:
+    with pytest.raises(LookupError, match="seed_users"):
+        await seed_events(db)
+
+
+async def test_seed_events_creates_listed_drafts_and_past_events(
+    client: AsyncClient, db: Db
+) -> None:
+    await seed_users(db, DEFAULT_PASSWORD)
+
+    results = await seed_events(db)
+
+    assert [outcome for _, outcome in results] == ["created"] * len(SAMPLES)
+    upcoming = (await client.get("/events", params={"page_size": 50})).json()
+    past = (await client.get("/events", params={"when": "past"})).json()
+    drafts = [s for s in SAMPLES if not s.publish]
+    in_past = [s for s in SAMPLES if s.day < 0]
+    assert upcoming["total"] == len(SAMPLES) - len(drafts) - len(in_past)
+    assert past["total"] == len(in_past)
+    assert await db.events.count_documents({"status": "draft"}) == len(drafts)
+
+
+async def test_seed_events_twice_skips_existing_titles(db: Db) -> None:
+    await seed_users(db, DEFAULT_PASSWORD)
+    await seed_events(db)
+
+    results = await seed_events(db)
+
+    assert {outcome for _, outcome in results} == {"exists"}
+    assert await db.events.count_documents({}) == len(SAMPLES)

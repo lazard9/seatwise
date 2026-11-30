@@ -159,7 +159,10 @@ Registration always creates an attendee. To get other roles (from `backend/`):
 ```bash
 uv run python -m scripts.seed_users --password <password>          # admin@, organizer@, attendee@example.com
 uv run python -m scripts.set_role --email you@example.com --role admin  # an account that already exists
+uv run python -m scripts.seed_events                                # 14 sample events by organizer@example.com
 ```
+
+The sample events have dates relative to today: twelve upcoming (one a draft, one with only four seats), two in the past for the archive. Running it again skips the titles that exist.
 
 ### Frontend
 
