@@ -1,10 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import { cancelEvent, eventsKeys, listEvents, publishEvent } from '../api/events'
 import type { EventItem, EventStatus } from '../api/types'
 import { Button } from '../components/ui/Button'
+import { ConfirmAction } from '../components/ui/ConfirmAction'
 import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
 import { apiErrorMessage } from '../utils/apiErrors'
@@ -132,8 +133,10 @@ function EventRows({ events }: { events: EventItem[] }) {
             {canChangeEvent(user, event) && event.status !== 'cancelled' && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {confirming === event.id ? (
-                  <ConfirmCancel
-                    title={event.title}
+                  <ConfirmAction
+                    label={`Cancel ${event.title}?`}
+                    question="Cancel this event? Its reservations are cancelled too."
+                    confirmLabel="Yes, cancel event"
                     busy={busy}
                     onConfirm={() => cancel.mutate(event.id)}
                     onKeep={() => setConfirming(null)}
@@ -174,34 +177,6 @@ function EventRows({ events }: { events: EventItem[] }) {
         ))}
       </ul>
     </>
-  )
-}
-
-interface ConfirmCancelProps {
-  title: string
-  busy: boolean
-  onConfirm: () => void
-  onKeep: () => void
-}
-
-/** Cancelling cannot be undone and cancels every reservation, so it asks first. */
-function ConfirmCancel({ title, busy, onConfirm, onKeep }: ConfirmCancelProps) {
-  const keepRef = useRef<HTMLButtonElement>(null)
-  // Focus moves into the question, so a keyboard user lands on the safe choice.
-  useEffect(() => keepRef.current?.focus(), [])
-
-  return (
-    <div role="group" aria-label={`Cancel ${title}?`} className="grid gap-2 sm:justify-items-end">
-      <p className="text-small">Cancel this event? Its reservations are cancelled too.</p>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Button ref={keepRef} variant="text" disabled={busy} onClick={onKeep}>
-          Keep it
-        </Button>
-        <Button disabled={busy} onClick={onConfirm}>
-          Yes, cancel event
-        </Button>
-      </div>
-    </div>
   )
 }
 
