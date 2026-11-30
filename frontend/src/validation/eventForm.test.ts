@@ -23,6 +23,7 @@ function valid(overrides: Partial<EventFormInput> = {}): EventFormInput {
     ends_at: '2026-12-12T23:00',
     capacity: 200,
     price: 1500,
+    cancellation_hours: 0,
     tags: [],
     participants: [],
     image: null,

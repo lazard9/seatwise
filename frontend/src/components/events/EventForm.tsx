@@ -14,9 +14,9 @@ import {
 
 import { eventsKeys, popularTags } from '../../api/events'
 import { uploadImage } from '../../api/images'
-import { CATEGORIES, type Category, type EventWrite } from '../../api/types'
+import { CANCELLATION_HOURS, CATEGORIES, type Category, type EventWrite } from '../../api/types'
 import { apiErrorCode, apiErrorMessage } from '../../utils/apiErrors'
-import { CATEGORY_NAMES } from '../../utils/format'
+import { CANCELLATION_LABELS, CATEGORY_NAMES } from '../../utils/format'
 import {
   type EventFormInput,
   type EventFormValues,
@@ -68,6 +68,7 @@ export function EventForm({ defaultValues, creating, seatsTaken, submitLabel, on
   })
   const { errors, isSubmitting } = form.formState
   const categoryId = useId()
+  const cancellationId = useId()
 
   const submit = form.handleSubmit(async (values) => {
     try {
@@ -152,7 +153,7 @@ export function EventForm({ defaultValues, creating, seatsTaken, submitLabel, on
         />
       </Section>
 
-      <Section title="Seats and price">
+      <Section title="Seats, price and cancellation">
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Seats"
@@ -174,6 +175,22 @@ export function EventForm({ defaultValues, creating, seatsTaken, submitLabel, on
             error={errors.price?.message}
             {...form.register('price', { valueAsNumber: true })}
           />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={cancellationId} className="text-sm font-medium text-ink">
+            Reservations can be cancelled
+          </label>
+          <select
+            id={cancellationId}
+            className={selectClass}
+            {...form.register('cancellation_hours', { setValueAs: (value: string | number) => Number(value) })}
+          >
+            {CANCELLATION_HOURS.map((hours) => (
+              <option key={hours} value={hours}>
+                {CANCELLATION_LABELS[hours]}
+              </option>
+            ))}
+          </select>
         </div>
       </Section>
 

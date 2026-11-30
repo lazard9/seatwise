@@ -19,6 +19,7 @@ describe('event page', () => {
         address: 'Ignjata Pavlasa 3',
         tags: ['jazz'],
         participants: [{ name: 'Ana Anić', role: 'Director', key: 'ana-anic' }],
+        cancellation_hours: 24,
       }),
     )
 
@@ -28,6 +29,7 @@ describe('event page', () => {
     expect(screen.getByText('Sat 12 Dec 2026, 20:00 to 23:00')).toBeInTheDocument()
     expect(screen.getByText('1.500 RSD')).toBeInTheDocument()
     expect(screen.getByText('38 of 200 left')).toBeInTheDocument()
+    expect(screen.getByText('Up to 24 hours before the start')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ana Anić' })).toHaveAttribute(
       'href',
       '/?person=ana-anic',

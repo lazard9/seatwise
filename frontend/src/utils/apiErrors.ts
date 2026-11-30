@@ -41,6 +41,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_IMAGE: 'The file could not be read as an image.',
   IMAGE_TOO_LARGE: 'The image has too many pixels. Use a smaller one.',
   EMPTY_FILE: 'The file is empty.',
+  CANCELLATION_CLOSED: 'The deadline for cancelling this reservation has passed.',
 }
 
 export function apiErrorMessage(error: unknown): string {

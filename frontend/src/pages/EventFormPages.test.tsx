@@ -86,10 +86,28 @@ describe('new event', () => {
       address: null,
       capacity: 200,
       price: 0,
+      cancellation_hours: 0,
       tags: [],
       participants: [],
       image: null,
     })
+  })
+
+  it('sends the cancellation deadline the organizer chose', async () => {
+    signInAsOrganizer()
+    const bodies: EventWrite[] = []
+    server.use(createRoute(bodies))
+    await renderWithProviders('/organizer/events/new')
+
+    const user = await fillRequired()
+    await user.selectOptions(
+      screen.getByLabelText('Reservations can be cancelled'),
+      'Up to 48 hours before the start',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save draft' }))
+
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]?.cancellation_hours).toBe(48)
   })
 
   it('shows what is missing and sends nothing', async () => {
@@ -280,6 +298,7 @@ describe('edit event', () => {
     expect(title).toHaveValue('Jazz Night')
     expect(screen.getByLabelText('Starts')).toHaveValue('2026-12-12T20:00')
     expect(screen.getByText('12 already reserved.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Reservations can be cancelled')).toHaveValue('0')
     expect(editor()).toHaveTextContent('Live jazz.')
     await userEvent.clear(title)
     await userEvent.type(title, 'Jazz Night II')

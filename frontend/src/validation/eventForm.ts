@@ -66,6 +66,9 @@ export function eventFormSchema({ creating, now = () => new Date() }: { creating
       price: number('Enter a price, 0 for free.')
         .min(0, 'The price cannot be negative.')
         .max(PRICE_MAX, 'The price is too high.'),
+      cancellation_hours: z.union([z.literal(0), z.literal(24), z.literal(48)], {
+        error: 'Choose until when reservations can be cancelled.',
+      }),
       tags: z.array(z.string()).max(TAGS_MAX, `Use at most ${TAGS_MAX} tags.`),
       participants: z
         .array(participantSchema)
@@ -103,6 +106,7 @@ export function emptyEventForm(): EventFormInput {
     ends_at: '',
     capacity: Number.NaN,
     price: 0,
+    cancellation_hours: 0,
     tags: [],
     participants: [],
     image: null,
@@ -121,6 +125,7 @@ export function eventToForm(event: EventItem): EventFormInput {
     ends_at: toEventTimeInput(event.ends_at),
     capacity: event.capacity,
     price: event.price,
+    cancellation_hours: event.cancellation_hours,
     tags: event.tags,
     participants: event.participants.map((p) => ({ name: p.name, role: p.role ?? '' })),
     image: event.image,
@@ -139,6 +144,7 @@ export function formToEventWrite(values: EventFormValues): EventWrite {
     ends_at: fromEventTimeInput(values.ends_at),
     capacity: values.capacity,
     price: values.price,
+    cancellation_hours: values.cancellation_hours,
     tags: values.tags,
     participants: values.participants.map((p) => ({ name: p.name, role: p.role || null })),
     image: values.image,

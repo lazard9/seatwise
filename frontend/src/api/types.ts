@@ -46,6 +46,10 @@ export type Category = (typeof CATEGORIES)[number]
 export const EVENT_STATUSES = ['draft', 'published', 'cancelled'] as const
 export type EventStatus = (typeof EVENT_STATUSES)[number]
 
+/** Hours before the start until which reservations can be cancelled; 0 means until the start. */
+export const CANCELLATION_HOURS = [0, 24, 48] as const
+export type CancellationHours = (typeof CANCELLATION_HOURS)[number]
+
 export const EVENT_SORTS = [
   'soonest',
   'latest',
@@ -80,6 +84,7 @@ export interface EventItem {
   seats_left: number
   /** In RSD; 0 means free. */
   price: number
+  cancellation_hours: CancellationHours
   tags: string[]
   participants: Participant[]
   image: string | null
@@ -106,6 +111,7 @@ export interface EventWrite {
   ends_at: string
   capacity: number
   price: number
+  cancellation_hours: CancellationHours
   tags: string[]
   participants: { name: string; role: string | null }[]
   /** A URL from POST /images, or null for the category motif. */

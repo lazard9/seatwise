@@ -51,6 +51,7 @@ export function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     seats_taken: 162,
     seats_left: 38,
     price: 1500,
+    cancellation_hours: 0,
     tags: [],
     participants: [],
     image: null,

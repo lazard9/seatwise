@@ -9,7 +9,13 @@ import { EventArt } from '../components/events/EventArt'
 import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
 import { apiErrorCode, apiErrorMessage } from '../utils/apiErrors'
-import { CATEGORY_NAMES, formatEventRange, formatEventStart, formatPrice } from '../utils/format'
+import {
+  CANCELLATION_LABELS,
+  CATEGORY_NAMES,
+  formatEventRange,
+  formatEventStart,
+  formatPrice,
+} from '../utils/format'
 import { canChangeEvent } from '../utils/permissions'
 
 const route = getRouteApi('/events/$slug')
@@ -131,6 +137,7 @@ function EventDetails({ event }: { event: EventItem }) {
               ? 'Sold out'
               : `${event.seats_left} of ${event.capacity} left`}
           </Fact>
+          <Fact label="Cancel">{CANCELLATION_LABELS[event.cancellation_hours]}</Fact>
           {event.organizer_name && (
             <Fact label="Organizer">
               <Link to={listPath} search={{ organizer: event.organizer_id }} className={linkClass}>

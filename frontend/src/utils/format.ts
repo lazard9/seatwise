@@ -1,4 +1,4 @@
-import type { Category } from '../api/types'
+import type { CancellationHours, Category } from '../api/types'
 
 /** Events happen in Serbia, so their times are shown in Belgrade time wherever you are. */
 export const EVENT_TIME_ZONE = 'Europe/Belgrade'
@@ -53,6 +53,13 @@ export function formatEventRange(startIso: string, endIso: string): string {
     return `${startDay}, ${timeFormat.format(start)} to ${timeFormat.format(end)}`
   }
   return `${startDay}, ${timeFormat.format(start)} to ${endDay}, ${timeFormat.format(end)}`
+}
+
+/** The cancellation rule of an event, as the event page and the form say it. */
+export const CANCELLATION_LABELS: Record<CancellationHours, string> = {
+  0: 'Until the event starts',
+  24: 'Up to 24 hours before the start',
+  48: 'Up to 48 hours before the start',
 }
 
 export const CATEGORY_LABELS: Record<Category, string> = {
