@@ -42,6 +42,7 @@ class Sample:
     tags: list[str] = field(default_factory=list)
     people: list[tuple[str, str | None]] = field(default_factory=list)
     publish: bool = True
+    cancellation_hours: int = 0
 
 
 SAMPLES = [
@@ -86,6 +87,7 @@ SAMPLES = [
         "Čehov u maloj sali, publika na dva metra od glumaca.",
         ["drama", "klasika"],
         [("Jelena Marković", "director")],
+        cancellation_hours=24,
     ),
     Sample(
         "Kako radi gradski saobraćaj",
@@ -114,6 +116,7 @@ SAMPLES = [
         "Rad na točku za početnike. Glina i pečenje su uključeni.",
         ["keramika", "radionica"],
         [("Milica Horvat", "speaker")],
+        cancellation_hours=48,
     ),
     Sample(
         "Noćna trka kroz Petrovaradin",
@@ -273,6 +276,7 @@ async def seed_events(db: Db, now: datetime | None = None) -> list[tuple[str, st
             ends_at=starts + timedelta(hours=sample.hours),
             capacity=sample.capacity,
             price=sample.price,
+            cancellation_hours=sample.cancellation_hours,
             tags=sample.tags,
             participants=[ParticipantWrite(name=name, role=role) for name, role in sample.people],
         )

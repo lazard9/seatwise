@@ -18,7 +18,7 @@ from app.models.users import Role
 from app.services.reservations import create_reservation
 from app.utils.time import utcnow
 from tests.helpers import bearer, login, make_user
-from tests.integration.test_events import headers_for, make_event, past_times
+from tests.integration.test_events import headers_for, make_event, past_times, payload
 
 type Db = AsyncDatabase[dict[str, Any]]
 
@@ -439,3 +439,90 @@ async def test_deleting_an_event_with_a_real_reservation_is_refused(
     )
 
     assert response.status_code == 409
+
+
+# The organizer's cancellation deadline
+
+
+@pytest.mark.parametrize("hours", [0, 24, 48])
+async def test_the_organizer_chooses_a_cancellation_deadline(
+    client: AsyncClient, db: Db, hours: int
+) -> None:
+    response = await client.post(
+        "/events",
+        json=payload(cancellation_hours=hours),
+        headers=await headers_for(client, db, "owner"),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["cancellation_hours"] == hours
+
+
+async def test_the_deadline_defaults_to_the_start(client: AsyncClient, db: Db) -> None:
+    body = payload()
+    body.pop("cancellation_hours", None)
+
+    response = await client.post(
+        "/events", json=body, headers=await headers_for(client, db, "owner")
+    )
+
+    assert response.json()["cancellation_hours"] == 0
+
+
+@pytest.mark.parametrize("hours", [12, -24, 72])
+async def test_only_the_offered_deadlines_are_accepted(
+    client: AsyncClient, db: Db, hours: int
+) -> None:
+    response = await client.post(
+        "/events",
+        json=payload(cancellation_hours=hours),
+        headers=await headers_for(client, db, "owner"),
+    )
+    assert response.status_code == 422
+
+
+async def test_cancelling_before_the_deadline_is_allowed(client: AsyncClient, db: Db) -> None:
+    starts = utcnow() + timedelta(hours=30)
+    event = await make_event(
+        db,
+        "published",
+        starts_at=starts,
+        ends_at=starts + timedelta(hours=2),
+        cancellation_hours=24,
+    )
+    headers = await headers_for(client, db, "attendee")
+    _, reservation = await reserve(client, headers, event["_id"])
+
+    response = await client.post(f"/reservations/{reservation['id']}/cancel", headers=headers)
+
+    assert response.status_code == 200
+    assert await seats_taken(db, event["_id"]) == 0
+
+
+async def test_cancelling_after_the_deadline_is_refused(client: AsyncClient, db: Db) -> None:
+    starts = utcnow() + timedelta(hours=30)
+    event = await make_event(
+        db,
+        "published",
+        starts_at=starts,
+        ends_at=starts + timedelta(hours=2),
+        cancellation_hours=48,
+    )
+    headers = await headers_for(client, db, "attendee")
+    _, reservation = await reserve(client, headers, event["_id"])
+
+    response = await client.post(f"/reservations/{reservation['id']}/cancel", headers=headers)
+
+    assert response.status_code == 409
+    assert response.json()["code"] == "CANCELLATION_CLOSED"
+    assert await seats_taken(db, event["_id"]) == 2
+
+
+async def test_my_reservations_show_the_deadline(client: AsyncClient, db: Db) -> None:
+    event = await make_event(db, "published", cancellation_hours=24)
+    headers = await headers_for(client, db, "attendee")
+    await reserve(client, headers, event["_id"])
+
+    body = (await client.get("/me/reservations", headers=headers)).json()
+
+    assert body["items"][0]["event"]["cancellation_hours"] == 24

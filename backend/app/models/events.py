@@ -1,7 +1,7 @@
 import re
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
@@ -26,6 +26,9 @@ TAGS_MAX = 10
 PARTICIPANTS_MAX = 20
 CAPACITY_MAX = 100_000
 PRICE_MAX = 1_000_000
+
+# Hours before the start until which a reservation can be cancelled; 0 means until the start.
+type CancellationHours = Literal[0, 24, 48]
 
 
 class Category(StrEnum):
@@ -142,6 +145,7 @@ class EventWrite(BaseModel):
     ends_at: UtcDatetime
     capacity: Capacity
     price: Price = 0
+    cancellation_hours: CancellationHours = 0
     tags: Tags = []
     participants: Annotated[list[ParticipantWrite], Field(max_length=PARTICIPANTS_MAX)] = []
     # None shows the category motif instead.
@@ -169,6 +173,7 @@ class EventPublic(BaseModel):
     seats_taken: int
     seats_left: int
     price: float
+    cancellation_hours: CancellationHours
     tags: list[str]
     participants: list[Participant]
     image: str | None

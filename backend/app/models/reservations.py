@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 
 from app.models.common import DEFAULT_PAGE_SIZE, PageNumber, PageSize
-from app.models.events import Category, EventStatus, When
+from app.models.events import CancellationHours, Category, EventStatus, When
 
 SEATS_MIN = 1
 SEATS_MAX = 6
@@ -50,6 +50,7 @@ class ReservationEvent(BaseModel):
     image: str | None
     status: EventStatus
     is_past: bool
+    cancellation_hours: CancellationHours
 
 
 class MyReservation(ReservationPublic):

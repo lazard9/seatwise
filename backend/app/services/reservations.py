@@ -8,7 +8,7 @@ document, so MongoDB lets one transaction through and retries the other, which
 then sees the seats the first one took.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -85,6 +85,7 @@ def _serialize_mine(doc: ReservationDoc, now: datetime) -> MyReservation:
             image=event.get("image"),
             status=EventStatus(event["status"]),
             is_past=is_past(event, now),
+            cancellation_hours=event.get("cancellation_hours", 0),
         ),
     )
 
@@ -188,21 +189,30 @@ async def create_reservation(
 
 
 async def cancel_reservation(db: Db, reservation_id: str, user: UserDoc) -> ReservationDoc:
-    """The owner cancels before the event starts; the seats are released in the same
-    transaction. Someone else's reservation answers like a missing one."""
+    """The owner cancels before the event's cancellation deadline; the seats are released
+    in the same transaction. Someone else's reservation answers like a missing one."""
     oid: ObjectId = parse_object_id(reservation_id, what="reservation id")
     reservation = await db.reservations.find_one({"_id": oid})
     if reservation is None or reservation["user_id"] != user["_id"]:
         raise _not_found()
     if reservation["status"] != CONFIRMED:
         raise Conflict("This reservation is already cancelled", code="ALREADY_CANCELLED")
-    event = await db.events.find_one({"_id": reservation["event_id"]}, {"starts_at": 1})
+    event = await db.events.find_one(
+        {"_id": reservation["event_id"]}, {"starts_at": 1, "cancellation_hours": 1}
+    )
     now = utcnow()
-    if event is not None and event["starts_at"] <= now:
-        raise Conflict(
-            "The event has started; the reservation can no longer be cancelled",
-            code="EVENT_STARTED",
-        )
+    if event is not None:
+        if event["starts_at"] <= now:
+            raise Conflict(
+                "The event has started; the reservation can no longer be cancelled",
+                code="EVENT_STARTED",
+            )
+        hours = event.get("cancellation_hours", 0)
+        if event["starts_at"] - timedelta(hours=hours) <= now:
+            raise Conflict(
+                f"Reservations can be cancelled until {hours} hours before the start",
+                code="CANCELLATION_CLOSED",
+            )
 
     async def cancel(session: AsyncClientSession) -> ReservationDoc | None:
         updated = await db.reservations.find_one_and_update(
@@ -247,6 +257,7 @@ _EVENT_FIELDS = {
         "ends_at",
         "image",
         "status",
+        "cancellation_hours",
     )
 }
 

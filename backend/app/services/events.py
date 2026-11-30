@@ -63,6 +63,8 @@ def serialize_event(doc: EventDoc, now: datetime | None = None) -> EventPublic:
         seats_taken=doc["seats_taken"],
         seats_left=max(doc["capacity"] - doc["seats_taken"], 0),
         price=doc["price"],
+        # Events stored before the field existed allow cancelling until the start.
+        cancellation_hours=doc.get("cancellation_hours", 0),
         tags=doc.get("tags", []),
         participants=[Participant(**p) for p in doc.get("participants", [])],
         image=doc.get("image"),
