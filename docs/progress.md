@@ -49,11 +49,12 @@ At the end: 339 backend tests, 216 frontend tests.
 
 1. [x] Seed script: 14 sample events by the demo organizer, dated relative to today (`scripts.seed_events`)
 2. [x] Backend: reserve with an atomic seat check in a transaction, one confirmed reservation per user and event, cancel with seat release, "my reservations", the organizer's list per event, `my_reservation` on the event page; load test with twelve requests for five seats. 382 backend tests
-3. [ ] Frontend: reserve and cancel on the event page, `/me/reservations`, `/organizer/events/:id/reservations`
+3. [x] Cancellation deadline per event (`cancellation_hours`: until the start, 24 or 48 hours before), chosen in the event form and shown on the event page. 392 backend tests, 217 frontend tests
+4. [ ] Frontend: reserve and cancel on the event page, `/me/reservations`, `/organizer/events/:id/reservations`
 
 ## Next step
 
-Phase 3, step 3: reservations in the browser. Reserve and cancel on the event page, the "My reservations" page, and the organizer's reservation list linked from My events.
+Phase 3, step 4: reservations in the browser. Reserve and cancel on the event page, the "My reservations" page, and the organizer's reservation list linked from My events.
 
 ## Local environment
 

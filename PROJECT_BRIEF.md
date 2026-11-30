@@ -73,6 +73,7 @@ All collections store `_id` as ObjectId, serialized as string `id` in the API. A
 | capacity | int | ≥ 1 |
 | seats_taken | int | maintained by the backend only, never by the client |
 | price | number | ≥ 0 in RSD; 0 means free. Informational, no payments |
+| cancellation_hours | int | `0`, `24` or `48`: how long before the start reservations can still be cancelled; `0` (default) means until the start. Chosen by the organizer |
 | image | string | upload URL or bundled placeholder |
 | image_public_id | string | internal, never returned |
 | status | enum | `draft`, `published`, `cancelled` |
@@ -163,7 +164,7 @@ All indexes are created at application startup.
 - Only for `published`, not started, not cancelled events.
 - One confirmed reservation per user per event (unique partial index; violation returns 409).
 - **Seat check is atomic.** Inside a transaction: conditional update on the event that increments `seats_taken` only if `seats_taken + seats <= capacity`, then insert the reservation. If the update matches nothing, return 409 "Not enough seats". A test fires concurrent reservations for the last seats and asserts the count never exceeds capacity.
-- A user may cancel their reservation until the event starts. Cancellation releases seats in the same transaction.
+- A user may cancel their reservation until the event's cancellation deadline: the start minus `cancellation_hours` (until the start when it is 0). The deadline in force at the moment of cancelling applies. Cancellation releases seats in the same transaction.
 - Organizers cannot reserve their own events.
 
 ### Reviews

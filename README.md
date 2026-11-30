@@ -67,7 +67,7 @@ Other roles get 403 `FORBIDDEN_ROLE`. A new role applies on the user's next requ
 | POST | `/events/{id}/cancel` | Cancels the event and its confirmed reservations. 400 `INVALID_TRANSITION` |
 | DELETE | `/events/{id}` | Admin only. 204. 409 `EVENT_HAS_RESERVATIONS` |
 
-Body for create and edit: `title` (3 to 120), `description` (HTML from the rich text editor, up to 20000 characters; see below), `category` (`music`, `theatre`, `talk`, `workshop`, `sport`, `festival`, `other`), `city`, `venue`, optional `address`, `starts_at` and `ends_at` with a UTC offset (end after start), `capacity` (1 to 100000), `price` in RSD (0 or more, 0 means free), `tags` (up to 10, each 2 to 30 characters; stored lowercased with spaces collapsed, duplicates dropped), `participants` (up to 20 of `{name, role}`; name 2 to 80, role optional, up to 40), optional `image` (a URL returned by `POST /images`; `null` shows the category motif). The organizer, status, seats and ratings are set by the backend; such fields in the body are ignored.
+Body for create and edit: `title` (3 to 120), `description` (HTML from the rich text editor, up to 20000 characters; see below), `category` (`music`, `theatre`, `talk`, `workshop`, `sport`, `festival`, `other`), `city`, `venue`, optional `address`, `starts_at` and `ends_at` with a UTC offset (end after start), `capacity` (1 to 100000), `price` in RSD (0 or more, 0 means free), `cancellation_hours` (`0`, `24` or `48`: reservations can be cancelled until that many hours before the start; `0`, the default, means until the start), `tags` (up to 10, each 2 to 30 characters; stored lowercased with spaces collapsed, duplicates dropped), `participants` (up to 20 of `{name, role}`; name 2 to 80, role optional, up to 40), optional `image` (a URL returned by `POST /images`; `null` shows the category motif). The organizer, status, seats and ratings are set by the backend; such fields in the body are ignored.
 
 Visibility: published and cancelled events are public, so a link to a cancelled event shows that it was cancelled. Drafts are visible only to their organizer and admins; for anyone else they are 404. Change rules:
 
@@ -116,7 +116,7 @@ The response adds `seats_left`, `is_past` (true once `ends_at` has passed) and `
 | Method | Path | Notes |
 | --- | --- | --- |
 | POST | `/events/{id}/reservations` | Signed in. Body `{"seats": 1 to 6}`. 201 with the reservation. 409 `EVENT_FULL`, `ALREADY_RESERVED`, `EVENT_CANCELLED`, `EVENT_STARTED` or `EVENT_NOT_PUBLISHED`; 403 `OWN_EVENT` for the event's organizer |
-| POST | `/reservations/{id}/cancel` | The owner, before the event starts. 200 with the reservation, seats released. 409 `ALREADY_CANCELLED` or `EVENT_STARTED`; 404 `RESERVATION_NOT_FOUND` for anyone else |
+| POST | `/reservations/{id}/cancel` | The owner, before the event's cancellation deadline. 200 with the reservation, seats released. 409 `ALREADY_CANCELLED`, `CANCELLATION_CLOSED` or `EVENT_STARTED`; 404 `RESERVATION_NOT_FOUND` for anyone else |
 | GET | `/me/reservations` | Signed in. The caller's reservations, cancelled ones included, each with a short `event`. `when=upcoming` (default, soonest first) or `past` (latest first), `page`, `page_size` |
 | GET | `/events/{id}/reservations` | Organizer of the event or admin. Newest first, each with `user` (`id`, `display_name`, `email`). Optional `status=confirmed\|cancelled`, `page`, `page_size`. 403 `NOT_EVENT_OWNER` |
 
