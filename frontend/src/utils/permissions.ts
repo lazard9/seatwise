@@ -1,4 +1,4 @@
-import type { Role, User } from '../api/types'
+import type { EventItem, Role, User } from '../api/types'
 
 /**
  * The permission matrix from the brief (section 7), for the UI. It decides
@@ -48,4 +48,16 @@ export const permissions = {
   moderateComments: (viewer: Viewer, organizerId: string) =>
     isAdmin(viewer) || ownsEvent(viewer, organizerId),
   manageUsers: (viewer: Viewer) => isAdmin(viewer),
+}
+
+/** Whether the viewer may edit, publish or cancel this event now: the row in the matrix,
+ * and for organizers only until the event ends. */
+export function canChangeEvent(
+  viewer: Viewer,
+  event: Pick<EventItem, 'organizer_id' | 'is_past'>,
+): boolean {
+  return (
+    permissions.editEvent(viewer, event.organizer_id) &&
+    (!event.is_past || permissions.changeEndedEvent(viewer))
+  )
 }

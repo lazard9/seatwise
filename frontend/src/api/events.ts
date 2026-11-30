@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Category, EventItem, EventSort, Page } from './types'
+import type { Category, EventItem, EventSort, EventWrite, Page } from './types'
 
 export interface EventListParams {
   page?: number | undefined
@@ -34,6 +34,17 @@ export async function getEvent(id: string): Promise<EventItem> {
   return data
 }
 
+/** Creates a draft owned by the caller. */
+export async function createEvent(body: EventWrite): Promise<EventItem> {
+  const { data } = await api.post<EventItem>('/events', body)
+  return data
+}
+
+export async function updateEvent(id: string, body: EventWrite): Promise<EventItem> {
+  const { data } = await api.put<EventItem>(`/events/${encodeURIComponent(id)}`, body)
+  return data
+}
+
 /** Draft to published. */
 export async function publishEvent(id: string): Promise<EventItem> {
   const { data } = await api.post<EventItem>(`/events/${encodeURIComponent(id)}/publish`)
@@ -59,6 +70,7 @@ export async function popularTags(limit: number): Promise<string[]> {
 /** Every events query starts with ['events'], so one invalidation refreshes them all. */
 export const eventsKeys = {
   all: ['events'] as const,
+  lists: ['events', 'list'] as const,
   list: (params: EventListParams) => ['events', 'list', params] as const,
   bySlug: (slug: string) => ['events', 'slug', slug] as const,
   detail: (id: string) => ['events', 'id', id] as const,

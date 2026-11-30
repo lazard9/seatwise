@@ -18,6 +18,8 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer/events/index'
+import { Route as OrganizerEventsNewRouteImport } from './routes/organizer/events/new'
+import { Route as OrganizerEventsIdEditRouteImport } from './routes/organizer/events/$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +66,16 @@ const OrganizerEventsIndexRoute = OrganizerEventsIndexRouteImport.update({
   path: '/events/',
   getParentRoute: () => OrganizerRouteRoute,
 } as any)
+const OrganizerEventsNewRoute = OrganizerEventsNewRouteImport.update({
+  id: '/events/new',
+  path: '/events/new',
+  getParentRoute: () => OrganizerRouteRoute,
+} as any)
+const OrganizerEventsIdEditRoute = OrganizerEventsIdEditRouteImport.update({
+  id: '/events/$id/edit',
+  path: '/events/$id/edit',
+  getParentRoute: () => OrganizerRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,7 +86,9 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
+  '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,7 +99,9 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events': typeof OrganizerEventsIndexRoute
+  '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,7 +113,9 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
+  '/organizer/events/$id/edit': typeof OrganizerEventsIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,7 +128,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events/new'
     | '/organizer/events/'
+    | '/organizer/events/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -121,7 +141,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events/new'
     | '/organizer/events'
+    | '/organizer/events/$id/edit'
   id:
     | '__root__'
     | '/'
@@ -132,7 +154,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/organizer/events/new'
     | '/organizer/events/'
+    | '/organizer/events/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +234,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizerEventsIndexRouteImport
       parentRoute: typeof OrganizerRouteRoute
     }
+    '/organizer/events/new': {
+      id: '/organizer/events/new'
+      path: '/events/new'
+      fullPath: '/organizer/events/new'
+      preLoaderRoute: typeof OrganizerEventsNewRouteImport
+      parentRoute: typeof OrganizerRouteRoute
+    }
+    '/organizer/events/$id/edit': {
+      id: '/organizer/events/$id/edit'
+      path: '/events/$id/edit'
+      fullPath: '/organizer/events/$id/edit'
+      preLoaderRoute: typeof OrganizerEventsIdEditRouteImport
+      parentRoute: typeof OrganizerRouteRoute
+    }
   }
 }
 
@@ -226,11 +264,15 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 )
 
 interface OrganizerRouteRouteChildren {
+  OrganizerEventsNewRoute: typeof OrganizerEventsNewRoute
   OrganizerEventsIndexRoute: typeof OrganizerEventsIndexRoute
+  OrganizerEventsIdEditRoute: typeof OrganizerEventsIdEditRoute
 }
 
 const OrganizerRouteRouteChildren: OrganizerRouteRouteChildren = {
+  OrganizerEventsNewRoute: OrganizerEventsNewRoute,
   OrganizerEventsIndexRoute: OrganizerEventsIndexRoute,
+  OrganizerEventsIdEditRoute: OrganizerEventsIdEditRoute,
 }
 
 const OrganizerRouteRouteWithChildren = OrganizerRouteRoute._addFileChildren(

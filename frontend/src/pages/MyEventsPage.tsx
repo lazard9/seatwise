@@ -9,7 +9,7 @@ import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
 import { apiErrorMessage } from '../utils/apiErrors'
 import { formatEventStart } from '../utils/format'
-import { permissions, type Viewer } from '../utils/permissions'
+import { canChangeEvent } from '../utils/permissions'
 
 const route = getRouteApi('/organizer/events/')
 
@@ -37,7 +37,15 @@ export function MyEventsPage() {
 
   return (
     <section className="grid gap-6">
-      <h1 className="display text-title">My events</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="display text-title">My events</h1>
+        <Link
+          to="/organizer/events/new"
+          className="bg-ink px-4 py-2 font-medium text-paper no-underline hover:bg-accent"
+        >
+          New event
+        </Link>
+      </div>
 
       <nav aria-label="Upcoming or past" className="flex gap-6 border-b border-rule pb-3">
         <Link
@@ -73,13 +81,6 @@ export function MyEventsPage() {
           </p>
         ))}
     </section>
-  )
-}
-
-function canChange(viewer: Viewer, event: EventItem): boolean {
-  return (
-    permissions.editEvent(viewer, event.organizer_id) &&
-    (!event.is_past || permissions.changeEndedEvent(viewer))
   )
 }
 
@@ -128,7 +129,7 @@ function EventRows({ events }: { events: EventItem[] }) {
               </p>
             </div>
 
-            {canChange(user, event) && event.status !== 'cancelled' && (
+            {canChangeEvent(user, event) && event.status !== 'cancelled' && (
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 {confirming === event.id ? (
                   <ConfirmCancel
@@ -139,6 +140,14 @@ function EventRows({ events }: { events: EventItem[] }) {
                   />
                 ) : (
                   <>
+                    <Link
+                      to="/organizer/events/$id/edit"
+                      params={{ id: event.id }}
+                      aria-label={`Edit ${event.title}`}
+                      className="text-small text-ink underline-offset-4 hover:underline"
+                    >
+                      Edit
+                    </Link>
                     {event.status === 'draft' && (
                       <Button
                         variant="secondary"

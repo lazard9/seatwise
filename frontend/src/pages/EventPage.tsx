@@ -7,8 +7,10 @@ import { eventsKeys, getEventBySlug } from '../api/events'
 import type { EventItem } from '../api/types'
 import { EventArt } from '../components/events/EventArt'
 import { FormError } from '../components/ui/FormError'
+import { useAuthStore } from '../store/auth'
 import { apiErrorCode, apiErrorMessage } from '../utils/apiErrors'
 import { CATEGORY_NAMES, formatEventRange, formatEventStart, formatPrice } from '../utils/format'
+import { canChangeEvent } from '../utils/permissions'
 
 const route = getRouteApi('/events/$slug')
 
@@ -47,6 +49,8 @@ export function EventPage() {
 
 function EventDetails({ event }: { event: EventItem }) {
   const description = useMemo(() => cleanDescription(event.description), [event.description])
+  const user = useAuthStore((state) => state.user)
+  const editable = canChangeEvent(user, event) && event.status !== 'cancelled'
   // Links from a past event lead into the archive, where its neighbours are.
   const listPath = event.is_past ? '/archive' : '/'
   const linkClass = 'text-ink underline decoration-rule underline-offset-4 hover:decoration-ink'
@@ -63,6 +67,16 @@ function EventDetails({ event }: { event: EventItem }) {
         </div>
 
         <StatusNotice event={event} />
+
+        {editable && (
+          <Link
+            to="/organizer/events/$id/edit"
+            params={{ id: event.id }}
+            className="justify-self-start text-small text-ink underline underline-offset-4"
+          >
+            Edit event
+          </Link>
+        )}
 
         <EventArt image={event.image} category={event.category} shape="wide" />
 

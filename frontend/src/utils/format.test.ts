@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatEventRange, formatEventStart, formatPrice } from './format'
+import {
+  formatEventRange,
+  formatEventStart,
+  formatPrice,
+  fromEventTimeInput,
+  toEventTimeInput,
+} from './format'
 
 describe('formatPrice', () => {
   it.each([
@@ -35,5 +41,22 @@ describe('event dates, in Belgrade time', () => {
     expect(formatEventRange('2026-12-12T21:00:00Z', '2026-12-13T01:00:00Z')).toBe(
       'Sat 12 Dec 2026, 22:00 to Sun 13 Dec 2026, 02:00',
     )
+  })
+})
+
+describe('event time inputs, in Belgrade time', () => {
+  it.each([
+    // Winter: UTC+1.
+    ['2026-12-12T20:00', '2026-12-12T19:00:00.000Z'],
+    // Summer: UTC+2.
+    ['2026-07-01T20:00', '2026-07-01T18:00:00.000Z'],
+    // The evening before and after the clocks go forward on 29 March 2026.
+    ['2026-03-28T22:30', '2026-03-28T21:30:00.000Z'],
+    ['2026-03-29T22:30', '2026-03-29T20:30:00.000Z'],
+    // Midnight crossing into the next day in UTC terms.
+    ['2026-12-31T00:30', '2026-12-30T23:30:00.000Z'],
+  ])('reads %s as %s', (input, iso) => {
+    expect(fromEventTimeInput(input)).toBe(iso)
+    expect(toEventTimeInput(iso)).toBe(input)
   })
 })

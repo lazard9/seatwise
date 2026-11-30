@@ -31,6 +31,16 @@ const MESSAGES: Record<string, string> = {
   EVENT_PAST: 'This event has ended and can no longer be changed.',
   EVENT_CANCELLED: 'This event was cancelled and can no longer be changed.',
   INVALID_TRANSITION: 'The event changed in the meantime. Reload the page.',
+  STARTS_IN_PAST: 'The start must be in the future.',
+  CAPACITY_BELOW_SEATS_TAKEN: 'There are more seats reserved than this.',
+  SLUG_UNAVAILABLE: 'Could not make a link from this title. Change the title a little.',
+  UNKNOWN_IMAGE: 'The image is no longer available. Upload it again.',
+  IMAGE_NOT_OWNED: 'This image was uploaded by someone else.',
+  FILE_TOO_LARGE: 'The image is larger than 5 MB.',
+  UNSUPPORTED_IMAGE_TYPE: 'Use a JPEG, PNG or WebP image.',
+  INVALID_IMAGE: 'The file could not be read as an image.',
+  IMAGE_TOO_LARGE: 'The image has too many pixels. Use a smaller one.',
+  EMPTY_FILE: 'The file is empty.',
 }
 
 export function apiErrorMessage(error: unknown): string {

@@ -92,3 +92,22 @@ export interface EventItem {
   created_at: string
   updated_at: string
 }
+
+/** Body of POST /events and PUT /events/{id}. The backend owns every other field. */
+export interface EventWrite {
+  title: string
+  description: string
+  category: Category
+  city: string
+  venue: string
+  address: string | null
+  /** UTC, with an offset. */
+  starts_at: string
+  ends_at: string
+  capacity: number
+  price: number
+  tags: string[]
+  participants: { name: string; role: string | null }[]
+  /** A URL from POST /images, or null for the category motif. */
+  image: string | null
+}

@@ -85,3 +85,45 @@ export function startOfDayIso(day: string): string {
 export function endOfDayIso(day: string): string {
   return new Date(`${day}T23:59:59.999`).toISOString()
 }
+
+const wallClockFormat = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: EVENT_TIME_ZONE,
+})
+
+/** Belgrade wall-clock parts of an instant, as milliseconds of the same reading in UTC. */
+function wallClockAsUtc(ms: number): number {
+  const parts = Object.fromEntries(
+    wallClockFormat.formatToParts(new Date(ms)).map((part) => [part.type, part.value]),
+  )
+  return Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+  )
+}
+
+/** An instant as the value of a `datetime-local` input in Belgrade time: `2026-12-12T20:00`. */
+export function toEventTimeInput(iso: string): string {
+  return new Date(wallClockAsUtc(new Date(iso).getTime())).toISOString().slice(0, 16)
+}
+
+/**
+ * A `datetime-local` value read as Belgrade time, as a UTC ISO string. The form shows
+ * event times the way the event page does, wherever the organizer is.
+ */
+export function fromEventTimeInput(value: string): string {
+  const reading = new Date(`${value}:00Z`).getTime()
+  // The offset at a first guess, then again at the corrected instant, which settles
+  // the two days a year when Belgrade moves its clocks.
+  let instant = reading - (wallClockAsUtc(reading) - reading)
+  instant = reading - (wallClockAsUtc(instant) - instant)
+  return new Date(instant).toISOString()
+}
