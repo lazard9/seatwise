@@ -34,6 +34,15 @@ INDEXES: dict[str, list[IndexModel]] = {
     "reservations": [
         # Cancel and delete look up the reservations of one event.
         IndexModel([("event_id", ASCENDING)], name="event_id"),
+        # One confirmed reservation per user and event; cancelled ones do not count.
+        IndexModel(
+            [("event_id", ASCENDING), ("user_id", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"status": "confirmed"},
+            name="event_user_confirmed_unique",
+        ),
+        # "My reservations".
+        IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created_at"),
     ],
     "refresh_tokens": [
         IndexModel([("token_hash", ASCENDING)], unique=True, name="token_hash_unique"),

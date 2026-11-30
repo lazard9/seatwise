@@ -182,6 +182,19 @@ class EventPublic(BaseModel):
     updated_at: datetime
 
 
+class MyReservationRef(BaseModel):
+    """The caller's confirmed reservation for this event."""
+
+    id: str
+    seats: int
+
+
+class EventDetail(EventPublic):
+    """One event, for the event page: adds what only the signed-in caller sees."""
+
+    my_reservation: MyReservationRef | None = None
+
+
 class When(StrEnum):
     UPCOMING = "upcoming"
     PAST = "past"
