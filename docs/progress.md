@@ -8,7 +8,7 @@ Where the project stands. Update this file at the end of every work session and 
 | --- | --- | --- |
 | 0 | Skeleton | Done |
 | 1 | Auth and users | Done |
-| 2 | Events | In progress |
+| 2 | Events | Done |
 | 3 | Reservations | Not started |
 | 4 | Favorites | Not started |
 | 5 | Reviews | Not started |
@@ -34,18 +34,20 @@ Where the project stands. Update this file at the end of every work session and 
 
 At the end: 134 backend tests, 127 frontend tests.
 
-## Phase 2: Events (in progress)
+## Phase 2: Events (done)
 
 1. [x] Event model and rules: create, edit, get by id and slug, statuses (draft, publish, cancel), delete, slugs with Serbian transliteration, ownership, indexes. 216 backend tests
 2. [x] Event fields: tags, participants, rich text description sanitized on the server. 252 backend tests
 3. [x] Public list: published only (cancelled stay readable by link), filters (category, tag, city, organizer, person, date, price, seats), `when=upcoming|past`, sort, pagination, `/events/cities`, `/events/tags`. 293 backend tests
 4. [x] Frontend: home page grid (3, 4 or 6 columns) with filters in the URL, archive, event page; minimal typographic design. 153 frontend tests
 5. [x] Image upload pipeline: content check, pixel limit, EXIF orientation, resize, WebP without metadata; local storage and Cloudinary behind one protocol; ownership check, release of replaced images, cleanup of unused uploads. Placeholder is the category motif. 339 backend tests
-6. [ ] Frontend: organizer pages, my events, event form with rich text editor (h2 to h4), tags with suggestions, participants, image upload
+6. [x] Frontend: My events (own events in every status, publish, cancel with a confirmation), event form for create and edit with the TipTap editor (h2 to h4), Belgrade times, tags with suggestions, participants, image upload with preview; "Edit event" on the event page. 216 frontend tests
+
+At the end: 339 backend tests, 216 frontend tests.
 
 ## Next step
 
-Phase 2, step 6: organizer pages (my events, event form with the TipTap editor limited to h2 to h4, tags with suggestions, participants, image upload, publish and cancel).
+Phase 3: reservations. Atomic seat check in a transaction, cancel, the organizer's reservation list, "my reservations", and a concurrency test. A seed script with sample events would help to try it.
 
 ## Local environment
 
