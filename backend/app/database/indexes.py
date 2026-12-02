@@ -57,6 +57,18 @@ INDEXES: dict[str, list[IndexModel]] = {
             name="event_created_at_id",
         ),
     ],
+    "comments": [
+        # Threads of an event, newest first, and the replies of one page of threads.
+        IndexModel(
+            [
+                ("event_id", ASCENDING),
+                ("parent_id", ASCENDING),
+                ("created_at", DESCENDING),
+                ("_id", DESCENDING),
+            ],
+            name="event_parent_created_at_id",
+        ),
+    ],
     "favorites": [
         # One row per user and event; also serves the caller's list and `is_favorite`.
         IndexModel(

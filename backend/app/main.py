@@ -13,7 +13,17 @@ from app.config import Settings, get_settings
 from app.database.client import create_client
 from app.database.indexes import ensure_indexes
 from app.errors import register_error_handlers
-from app.routes import auth, events, favorites, health, images, reservations, reviews, users
+from app.routes import (
+    auth,
+    comments,
+    events,
+    favorites,
+    health,
+    images,
+    reservations,
+    reviews,
+    users,
+)
 from app.services.uploads import run_cleanup_forever
 from app.storage import MEDIA_ROUTE, build_storages
 
@@ -62,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(reservations.router)
     app.include_router(favorites.router)
     app.include_router(reviews.router)
+    app.include_router(comments.router)
 
     # Locally stored uploads. With Cloudinary the folder simply stays empty.
     media_dir = Path(settings.media_dir)

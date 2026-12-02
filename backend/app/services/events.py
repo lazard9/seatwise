@@ -422,6 +422,7 @@ async def delete_event(db: Db, storages: Storages, event_id: str) -> None:
             return _DeleteOutcome.HAS_RESERVATIONS, None
         await db.events.delete_one({"_id": oid}, session=session)
         await db.favorites.delete_many({"event_id": oid}, session=session)
+        await db.comments.delete_many({"event_id": oid}, session=session)
         return _DeleteOutcome.DELETED, event.get("image")
 
     outcome, image = await run_in_transaction(db, delete)
