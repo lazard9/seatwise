@@ -3,6 +3,7 @@ import { setupServer } from 'msw/node'
 
 import { API_URL } from '../api/client'
 import type {
+  Comment,
   EventDetail,
   EventItem,
   MyReservation,
@@ -82,6 +83,21 @@ export function makeEventDetail(overrides: Partial<EventDetail> = {}): EventDeta
   return { ...makeEvent(overrides), my_reservation: null, my_review: null, ...overrides }
 }
 
+export function makeComment(overrides: Partial<Comment> = {}): Comment {
+  return {
+    id: 'c-1',
+    event_id: 'e-1',
+    parent_id: null,
+    author: { id: 'u-marko', display_name: 'Marko' },
+    body: 'Is there parking?',
+    is_deleted: false,
+    is_hidden: false,
+    edited_at: null,
+    created_at: '2026-11-25T10:00:00Z',
+    ...overrides,
+  }
+}
+
 export function makeReview(overrides: Partial<Review> = {}): Review {
   return {
     id: 'rv-1',
@@ -133,7 +149,10 @@ export const server = setupServer(
   http.post(apiUrl('/auth/logout'), () => new HttpResponse(null, { status: 204 })),
   // The home page lists events; by default there are none.
   http.get(apiUrl('/events'), () => HttpResponse.json(eventsPage([]))),
-  // Pages of ended events list reviews; by default there are none.
+  // Event pages list comments, and reviews once ended; by default there are none.
+  http.get(apiUrl('/events/:id/comments'), () =>
+    HttpResponse.json({ items: [], total: 0, page: 1, page_size: 10 }),
+  ),
   http.get(apiUrl('/events/:id/reviews'), () =>
     HttpResponse.json({ items: [], total: 0, page: 1, page_size: 10 }),
   ),

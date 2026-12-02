@@ -53,6 +53,10 @@ const MESSAGES: Record<string, string> = {
   ALREADY_REVIEWED: 'You already reviewed this event. Reload the page to see your review.',
   REVIEW_NOT_FOUND: 'This review no longer exists.',
   NOT_REVIEW_AUTHOR: 'Only the author can change this review.',
+  COMMENT_NOT_FOUND: 'This comment no longer exists.',
+  NOT_COMMENT_AUTHOR: 'Only the author can change this comment.',
+  NOT_COMMENT_MODERATOR: 'Only the organizer of this event can moderate its comments.',
+  REPLY_TO_REPLY: 'Replies cannot be answered.',
   CANCELLATION_CLOSED: 'The deadline for cancelling this reservation has passed.',
 }
 

@@ -147,6 +147,26 @@ export interface Review {
   updated_at: string
 }
 
+export interface Comment {
+  id: string
+  event_id: string
+  /** Null for a comment that starts a thread. */
+  parent_id: string | null
+  /** Null, like `body`, for a deleted comment kept for its replies. */
+  author: { id: string; display_name: string } | null
+  /** Plain text. */
+  body: string | null
+  is_deleted: boolean
+  /** Only moderators ever receive a hidden comment. */
+  is_hidden: boolean
+  edited_at: string | null
+  created_at: string
+}
+
+export interface CommentThread extends Comment {
+  replies: Comment[]
+}
+
 /** Body of POST /events/{id}/reviews and PUT /reviews/{id}. */
 export type ReviewWrite = Pick<Review, 'rating' | 'text'>
 

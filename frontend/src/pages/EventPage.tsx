@@ -5,6 +5,7 @@ import { type ReactNode, useMemo } from 'react'
 
 import { eventsKeys, getEventBySlug } from '../api/events'
 import type { EventDetail, EventItem } from '../api/types'
+import { CommentsSection } from '../components/comments/CommentsSection'
 import { EventArt } from '../components/events/EventArt'
 import { FavoriteButton } from '../components/events/FavoriteButton'
 import { ReservationPanel } from '../components/reservations/ReservationPanel'
@@ -166,8 +167,9 @@ function EventDetails({ event }: { event: EventDetail }) {
       </aside>
 
       {/* After the facts, so on a phone a long list of reviews does not push them down. */}
-      <div className="min-w-0">
+      <div className="grid min-w-0 gap-10">
         <ReviewsSection event={event} />
+        <CommentsSection event={event} />
       </div>
     </article>
   )
