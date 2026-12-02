@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { useAuthStore } from '../../store/auth'
 import { renderWithProviders } from '../../test/renderWithProviders'
-import { apiUrl, server, signedInAs } from '../../test/server'
+import { apiUrl, eventsPage, makeEvent, server, signedInAs } from '../../test/server'
 
 describe('user menu', () => {
   it('offers sign in and sign up to guests', async () => {
@@ -40,5 +40,25 @@ describe('user menu', () => {
     expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     await waitFor(() => expect(loggedOut).toBe(true))
     expect(useAuthStore.getState().status).toBe('guest')
+  })
+
+  it('loads the page on screen again as a guest after signing out', async () => {
+    signedInAs('attendee')
+    server.use(
+      http.get(apiUrl('/events'), ({ request }) =>
+        HttpResponse.json(
+          eventsPage([
+            makeEvent({ title: request.headers.has('Authorization') ? 'For Ana' : 'For guests' }),
+          ]),
+        ),
+      ),
+    )
+    await renderWithProviders('/')
+    await screen.findByText('For Ana')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByText('For guests')).toBeInTheDocument()
+    expect(screen.queryByText('For Ana')).not.toBeInTheDocument()
   })
 })

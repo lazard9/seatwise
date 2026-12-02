@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
@@ -28,7 +28,6 @@ const route = getRouteApi('/register')
 export function RegisterPage() {
   const { redirect: redirectTo } = route.useSearch()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const signedIn = useAuthStore((state) => state.signedIn)
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -38,8 +37,6 @@ export function RegisterPage() {
     mutationFn: registerAndSignIn,
     onSuccess: async (session) => {
       signedIn(session)
-      // Answers fetched as a guest lack the user's own reservations and favorites.
-      queryClient.removeQueries()
       await navigate({ href: safeRedirect(redirectTo) })
     },
     onError: (error) => {

@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -12,7 +11,6 @@ const linkClass = 'text-small text-ink no-underline hover:underline hover:underl
 export function UserMenu() {
   const status = useAuthStore((state) => state.status)
   const user = useAuthStore((state) => state.user)
-  const queryClient = useQueryClient()
   const router = useRouter()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
@@ -37,8 +35,6 @@ export function UserMenu() {
   async function handleSignOut() {
     setSigningOut(true)
     await signOut()
-    // Nothing fetched for this user may be shown to the next one.
-    queryClient.clear()
     await navigate({ to: '/' })
     await router.invalidate()
     setSigningOut(false)

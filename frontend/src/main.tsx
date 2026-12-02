@@ -5,9 +5,11 @@ import { createRoot } from 'react-dom/client'
 
 import './index.css'
 import { createQueryClient } from './lib/queryClient'
+import { resetCacheOnUserChange } from './lib/sessionCache'
 import { createAppRouter } from './router'
 
 const queryClient = createQueryClient()
+resetCacheOnUserChange(queryClient)
 const router = createAppRouter(queryClient)
 
 const rootElement = document.getElementById('root')

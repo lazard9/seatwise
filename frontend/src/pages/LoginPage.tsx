@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 
@@ -16,7 +16,6 @@ const route = getRouteApi('/login')
 export function LoginPage() {
   const { redirect: redirectTo } = route.useSearch()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const signedIn = useAuthStore((state) => state.signedIn)
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -26,8 +25,6 @@ export function LoginPage() {
     mutationFn: login,
     onSuccess: async (session) => {
       signedIn(session)
-      // Answers fetched as a guest lack the user's own reservations and favorites.
-      queryClient.removeQueries()
       await navigate({ href: safeRedirect(redirectTo) })
     },
   })
