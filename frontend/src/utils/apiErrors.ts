@@ -45,9 +45,14 @@ const MESSAGES: Record<string, string> = {
   ALREADY_RESERVED: 'You already have a reservation for this event.',
   EVENT_STARTED: 'This event has already started.',
   EVENT_NOT_PUBLISHED: 'This event is not published yet.',
-  OWN_EVENT: 'Organizers cannot reserve their own events.',
+  OWN_EVENT: 'Organizers cannot reserve or review their own events.',
   RESERVATION_NOT_FOUND: 'This reservation no longer exists.',
   ALREADY_CANCELLED: 'This reservation is already cancelled.',
+  EVENT_NOT_ENDED: 'You can write a review after the event has ended.',
+  NOT_ATTENDED: 'Only people who had a reservation can write a review.',
+  ALREADY_REVIEWED: 'You already reviewed this event. Reload the page to see your review.',
+  REVIEW_NOT_FOUND: 'This review no longer exists.',
+  NOT_REVIEW_AUTHOR: 'Only the author can change this review.',
   CANCELLATION_CLOSED: 'The deadline for cancelling this reservation has passed.',
 }
 

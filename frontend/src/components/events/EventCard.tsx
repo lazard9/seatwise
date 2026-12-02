@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
 import type { EventItem } from '../../api/types'
-import { formatEventStart, formatPrice } from '../../utils/format'
+import { formatEventStart, formatPrice, formatRating } from '../../utils/format'
 import type { Columns } from '../../validation/events'
 import { EventArt } from './EventArt'
 import { FavoriteButton } from './FavoriteButton'
@@ -45,6 +45,9 @@ export function EventCard({ event, columns }: { event: EventItem; columns: Colum
         <p className={`text-small font-medium tabular-nums ${event.price === 0 ? 'text-accent' : ''}`}>
           {formatPrice(event.price)}
         </p>
+        {event.rating_count > 0 && (
+          <p className="text-small text-muted tabular-nums">{formatRating(event)}</p>
+        )}
       </Link>
       <FavoriteButton event={event} variant="icon" />
     </article>

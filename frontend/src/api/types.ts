@@ -132,7 +132,23 @@ export interface MyReservationRef {
 /** One event as the event page gets it: adds what only the signed-in caller sees. */
 export interface EventDetail extends EventItem {
   my_reservation: MyReservationRef | null
+  my_review: Review | null
 }
+
+export interface Review {
+  id: string
+  event_id: string
+  author: { id: string; display_name: string }
+  /** 1 to 5. */
+  rating: number
+  /** Plain text. */
+  text: string | null
+  created_at: string
+  updated_at: string
+}
+
+/** Body of POST /events/{id}/reviews and PUT /reviews/{id}. */
+export type ReviewWrite = Pick<Review, 'rating' | 'text'>
 
 export const RESERVATION_STATUSES = ['confirmed', 'cancelled'] as const
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number]

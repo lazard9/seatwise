@@ -1,4 +1,4 @@
-import type { CancellationHours, Category } from '../api/types'
+import type { CancellationHours, Category, EventItem } from '../api/types'
 
 /** Events happen in Serbia, so their times are shown in Belgrade time wherever you are. */
 export const EVENT_TIME_ZONE = 'Europe/Belgrade'
@@ -53,6 +53,12 @@ export function formatEventRange(startIso: string, endIso: string): string {
     return `${startDay}, ${timeFormat.format(start)} to ${timeFormat.format(end)}`
   }
   return `${startDay}, ${timeFormat.format(start)} to ${endDay}, ${timeFormat.format(end)}`
+}
+
+/** `4.3 out of 5, 3 reviews`. Only for events that have reviews. */
+export function formatRating(event: Pick<EventItem, 'rating_avg' | 'rating_count'>): string {
+  const reviews = event.rating_count === 1 ? '1 review' : `${event.rating_count} reviews`
+  return `${event.rating_avg.toFixed(1)} out of 5, ${reviews}`
 }
 
 /** The cancellation rule of an event, as the event page and the form say it. */

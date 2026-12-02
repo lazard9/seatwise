@@ -8,6 +8,7 @@ import type { EventDetail, EventItem } from '../api/types'
 import { EventArt } from '../components/events/EventArt'
 import { FavoriteButton } from '../components/events/FavoriteButton'
 import { ReservationPanel } from '../components/reservations/ReservationPanel'
+import { ReviewsSection } from '../components/reviews/ReviewsSection'
 import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
 import { apiErrorCode, apiErrorMessage } from '../utils/apiErrors'
@@ -163,6 +164,11 @@ function EventDetails({ event }: { event: EventDetail }) {
         </dl>
         <ReservationPanel event={event} />
       </aside>
+
+      {/* After the facts, so on a phone a long list of reviews does not push them down. */}
+      <div className="min-w-0">
+        <ReviewsSection event={event} />
+      </div>
     </article>
   )
 }
