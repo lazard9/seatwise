@@ -10,7 +10,7 @@ Where the project stands. Update this file at the end of every work session and 
 | 1 | Auth and users | Done |
 | 2 | Events | Done |
 | 3 | Reservations | Done |
-| 4 | Favorites | Not started |
+| 4 | Favorites | Done |
 | 5 | Reviews | Not started |
 | 6 | Comments | Not started |
 | 7 | Reserved seating | Not started |
@@ -54,9 +54,17 @@ At the end: 339 backend tests, 216 frontend tests.
 
 At the end: 393 backend tests, 239 frontend tests.
 
+## Phase 4: Favorites (done)
+
+1. [x] Backend: `PUT` and `DELETE /me/favorites/{event_id}` (idempotent), `GET /me/favorites`, `is_favorite` on event lists and pages, favorites deleted with their event. 411 backend tests
+2. [x] Fix: answers fetched as a guest are dropped after sign in and sign up
+3. [x] Frontend: heart on cards and the event page with an optimistic update, `/me/favorites`, link in the header. 256 frontend tests
+
+At the end: 411 backend tests, 256 frontend tests.
+
 ## Next step
 
-Phase 4: favorites. Add and remove with PUT and DELETE, the favorites list, `is_favorite` on event lists and pages, and a heart on cards that answers at once (optimistic update).
+Phase 5: reviews. Who may review (a confirmed reservation, after the event ended), `rating_avg` and `rating_count` kept in a transaction, edit and delete.
 
 ## Local environment
 
