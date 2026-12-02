@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -8,6 +8,7 @@ import { renderWithProviders } from '../test/renderWithProviders'
 import {
   apiUrl,
   errorResponse,
+  makeEventDetail,
   makeUser,
   server,
   signedInAs,
@@ -34,6 +35,34 @@ describe('login page', () => {
     expect(body).toEqual({ email: 'ana@example.com', password: 'long-enough-password' })
     expect(useAuthStore.getState().user).toEqual(user)
     expect(await screen.findByText('Ana')).toBeInTheDocument()
+  })
+
+  it('does not show the new user what was fetched as a guest', async () => {
+    const event = makeEventDetail({
+      starts_at: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+      ends_at: new Date(Date.now() + 6 * 86_400_000).toISOString(),
+    })
+    server.use(
+      http.post(apiUrl('/auth/login'), () => HttpResponse.json(tokenResponse(makeUser()))),
+      http.get(apiUrl('/events/by-slug/jazz-night'), ({ request }) =>
+        HttpResponse.json({
+          ...event,
+          my_reservation: request.headers.has('Authorization') ? { id: 'r-1', seats: 2 } : null,
+        }),
+      ),
+    )
+    const { router, queryClient } = await renderWithProviders('/login')
+    // As in the app: an answer stays fresh for a while and is not asked for again.
+    queryClient.setDefaultOptions({ queries: { retry: false, staleTime: 30_000 } })
+    await router.navigate({ to: '/events/$slug', params: { slug: 'jazz-night' } })
+    const panel = await screen.findByRole('region', { name: 'Reservation' })
+    await userEvent.click(within(panel).getByRole('link', { name: 'Sign in' }))
+
+    await userEvent.type(await screen.findByLabelText('Email'), 'ana@example.com')
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-password')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByText('You have 2 seats reserved.')).toBeInTheDocument()
   })
 
   it('shows the error for wrong credentials and stays on the page', async () => {
