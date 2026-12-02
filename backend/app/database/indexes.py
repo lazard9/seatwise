@@ -44,6 +44,19 @@ INDEXES: dict[str, list[IndexModel]] = {
         # "My reservations".
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created_at"),
     ],
+    "reviews": [
+        # One review per user and event.
+        IndexModel(
+            [("event_id", ASCENDING), ("user_id", ASCENDING)],
+            unique=True,
+            name="event_user_unique",
+        ),
+        # The list on the event page, newest first.
+        IndexModel(
+            [("event_id", ASCENDING), ("created_at", DESCENDING), ("_id", DESCENDING)],
+            name="event_created_at_id",
+        ),
+    ],
     "favorites": [
         # One row per user and event; also serves the caller's list and `is_favorite`.
         IndexModel(

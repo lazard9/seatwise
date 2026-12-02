@@ -9,6 +9,7 @@ from app.models.events import EventDetail, EventListItem, EventListQuery, EventP
 from app.services import events as events_service
 from app.services import favorites as favorites_service
 from app.services import reservations as reservations_service
+from app.services import reviews as reviews_service
 from app.services.events import EventDoc, serialize_event, serialize_list_item
 from app.services.users import UserDoc
 from app.storage.dependencies import Storages
@@ -73,6 +74,7 @@ async def _detail(db: Database, doc: EventDoc, user: UserDoc | None) -> EventDet
     return EventDetail(
         **serialize_list_item(doc, is_favorite=doc["_id"] in saved).model_dump(),
         my_reservation=await reservations_service.my_reservation(db, doc, user),
+        my_review=await reviews_service.my_review(db, doc, user),
     )
 
 

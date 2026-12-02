@@ -13,7 +13,8 @@ from pydantic import (
     model_validator,
 )
 
-from app.models.common import DEFAULT_PAGE_SIZE, PageNumber, PageSize
+from app.models.common import DEFAULT_PAGE_SIZE, PageNumber, PageSize, blank_to_none
+from app.models.reviews import ReviewPublic
 from app.utils.html import html_to_text, sanitize_html
 
 TITLE_MIN_LENGTH = 3
@@ -49,13 +50,6 @@ class EventStatus(StrEnum):
 
 def _to_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
-
-
-def _blank_to_none(value: object) -> object:
-    # Forms send "" for an empty optional field; store it as missing.
-    if isinstance(value, str) and not value.strip():
-        return None
-    return value
 
 
 def _round_price(value: float) -> float:
@@ -97,12 +91,12 @@ Description = Annotated[
 City = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Venue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 AddressText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Address = Annotated[AddressText | None, BeforeValidator(_blank_to_none)]
+Address = Annotated[AddressText | None, BeforeValidator(blank_to_none)]
 # The URL `POST /images` returned. The service checks it belongs to a known upload.
 ImageUrlText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
 ]
-ImageUrl = Annotated[ImageUrlText | None, BeforeValidator(_blank_to_none)]
+ImageUrl = Annotated[ImageUrlText | None, BeforeValidator(blank_to_none)]
 # A time without an offset is ambiguous, so it is rejected instead of guessed.
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 Capacity = Annotated[int, Field(ge=1, le=CAPACITY_MAX)]
@@ -117,7 +111,7 @@ PersonName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=
 PersonRoleText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)
 ]
-PersonRole = Annotated[PersonRoleText | None, BeforeValidator(_blank_to_none)]
+PersonRole = Annotated[PersonRoleText | None, BeforeValidator(blank_to_none)]
 
 
 class ParticipantWrite(BaseModel):
@@ -204,6 +198,7 @@ class EventDetail(EventListItem):
     """One event, for the event page: adds what only the signed-in caller sees."""
 
     my_reservation: MyReservationRef | None = None
+    my_review: ReviewPublic | None = None
 
 
 class When(StrEnum):
