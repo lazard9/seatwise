@@ -7,10 +7,10 @@ from httpx import AsyncClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.models.users import Role
-from scripts.seed_events import SAMPLES, print_results, seed_events
+from scripts.seed_events import SAMPLES, print_results, seed_attendance, seed_events
 from scripts.seed_users import DEMO_USERS, seed_users
 from scripts.set_role import set_role
-from tests.helpers import DEFAULT_PASSWORD, login, make_user
+from tests.helpers import DEFAULT_PASSWORD, bearer, login, make_user
 
 type Db = AsyncDatabase[dict[str, Any]]
 
@@ -86,6 +86,23 @@ async def test_seed_events_twice_skips_existing_titles(db: Db) -> None:
 
     assert {outcome for _, outcome in results} == {"exists"}
     assert await db.events.count_documents({}) == len(SAMPLES)
+
+
+async def test_seed_attendance_twice_lets_the_attendee_review(client: AsyncClient, db: Db) -> None:
+    await seed_users(db, DEFAULT_PASSWORD)
+    await seed_events(db)
+
+    await seed_attendance(db)
+    await seed_attendance(db)
+
+    past = (await client.get("/events", params={"when": "past", "sort": "latest"})).json()["items"]
+    assert [event["seats_taken"] for event in past] == [2, 2]
+    assert [event["rating_count"] for event in past] == [1, 0]
+    headers = bearer(await login(client, "attendee@example.com"))
+    response = await client.post(
+        f"/events/{past[0]['id']}/reviews", json={"rating": 5}, headers=headers
+    )
+    assert response.status_code == 201
 
 
 def test_seed_events_report_survives_a_windows_console(monkeypatch: pytest.MonkeyPatch) -> None:

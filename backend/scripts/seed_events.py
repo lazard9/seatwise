@@ -5,24 +5,34 @@
 
 Running it again is safe: an event whose title the organizer already has is skipped.
 Dates are relative to today, so a fresh run always gives upcoming events. Two events
-are moved into the past afterwards, so the archive has something to show.
+are moved into the past afterwards, so the archive has something to show. The demo
+attendee and admin get a reservation for each past one, so reviews can be tried; the
+admin has already reviewed one.
 """
 
 import asyncio
+import contextlib
 import io
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
+from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
 
+from app.database.transactions import run_in_transaction
+from app.errors import Conflict
 from app.models.events import Category, EventWrite, ParticipantWrite
+from app.models.reviews import ReviewWrite
 from app.services.events import create_event, publish_event
+from app.services.reviews import create_review
 from app.utils.time import utcnow
 from scripts._db import open_database
 
 ORGANIZER_EMAIL = "organizer@example.com"
+ADMIN_EMAIL = "admin@example.com"
+ATTENDEE_EMAIL = "attendee@example.com"
 
 type Db = AsyncDatabase[dict[str, Any]]
 
@@ -300,6 +310,53 @@ async def seed_events(db: Db, now: datetime | None = None) -> list[tuple[str, st
     return results
 
 
+async def _attend(db: Db, event: dict[str, Any], user: dict[str, Any]) -> None:
+    """A confirmed reservation for an event the API no longer takes reservations for."""
+
+    async def reserve(session: AsyncClientSession) -> None:
+        key = {"event_id": event["_id"], "user_id": user["_id"]}
+        if await db.reservations.find_one(key, session=session):
+            return
+        await db.reservations.insert_one(
+            {
+                **key,
+                "seats": 1,
+                "status": "confirmed",
+                "created_at": event["starts_at"] - timedelta(days=3),
+                "cancelled_at": None,
+                "cancelled_by": None,
+            },
+            session=session,
+        )
+        await db.events.update_one(
+            {"_id": event["_id"]}, {"$inc": {"seats_taken": 1}}, session=session
+        )
+
+    await run_in_transaction(db, reserve)
+
+
+async def seed_attendance(db: Db) -> None:
+    """Reservations for the past sample events, and one review by the admin. Safe to repeat."""
+    organizer = await db.users.find_one({"email": ORGANIZER_EMAIL})
+    attendee = await db.users.find_one({"email": ATTENDEE_EMAIL})
+    admin = await db.users.find_one({"email": ADMIN_EMAIL})
+    if organizer is None or attendee is None or admin is None:
+        raise LookupError("A demo account is missing; run scripts.seed_users first")
+    past = [sample.title for sample in SAMPLES if sample.day < 0]
+    for title in past:
+        event = await db.events.find_one(
+            {"organizer_id": organizer["_id"], "title": title, "status": "published"}
+        )
+        if event is None:
+            continue
+        await _attend(db, event, attendee)
+        await _attend(db, event, admin)
+        if title == past[0]:
+            review = ReviewWrite(rating=4, text="Odličan zvuk, malo tesno u prvim redovima.")
+            with contextlib.suppress(Conflict):
+                await create_review(db, str(event["_id"]), review, admin)
+
+
 def print_results(results: list[tuple[str, str]]) -> None:
     # A Windows console pipe encodes as cp1252, which has no Serbian letters.
     if isinstance(sys.stdout, io.TextIOWrapper):
@@ -312,6 +369,7 @@ async def main() -> None:
     async with open_database() as db:
         try:
             results = await seed_events(db)
+            await seed_attendance(db)
         except LookupError as exc:
             raise SystemExit(str(exc)) from exc
     print_results(results)
