@@ -12,7 +12,7 @@ Where the project stands. Update this file at the end of every work session and 
 | 3 | Reservations | Done |
 | 4 | Favorites | Done |
 | 5 | Reviews | Done |
-| 6 | Comments | Not started |
+| 6 | Comments | Done |
 | 7 | Reserved seating | Not started |
 | 8 | Delivery | Not started |
 | 9 | Polish | Not started |
@@ -71,9 +71,16 @@ At the end: 411 backend tests, 256 frontend tests.
 
 At the end: 445 backend tests, 282 frontend tests.
 
+## Phase 6: Comments (done)
+
+1. [x] Backend: threads one level deep, edit, delete with a placeholder, hide and unhide; a test for replies racing a delete; comments deleted with their event. 482 backend tests
+2. [x] Frontend: comments on the event page with reply, edit, delete, hide and "Show more"; shared `TextArea`. 301 frontend tests
+
+At the end: 482 backend tests, 301 frontend tests.
+
 ## Next step
 
-Phase 6: comments. Threads one level deep, edit, delete with a placeholder when there are replies, hide and unhide by the organizer and admins.
+Phase 7: reserved seating (brief, section 13). Seat layouts, seat holds with expiry, choosing seats on a seat map.
 
 ## Local environment
 

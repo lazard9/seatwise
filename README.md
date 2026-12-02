@@ -11,7 +11,7 @@ The project is built around the problems the domain forces:
 - **Rules that depend on time and history:** you can review only an event you attended, after it ended.
 - **Moderation:** comments written by one user, hidden by another.
 
-> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phases 1 and 2 done (auth, events with image uploads, organizer pages). Phase 3 (reservations) done: reserving with an atomic seat check, cancelling until the event's deadline, "my reservations" and the organizer's list. Phase 4 (favorites) done. Phase 5 (reviews) done. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
+> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phases 1 and 2 done (auth, events with image uploads, organizer pages). Phase 3 (reservations) done: reserving with an atomic seat check, cancelling until the event's deadline, "my reservations" and the organizer's list. Phase 4 (favorites) done. Phase 5 (reviews) done. Phase 6 (comments) done. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
 
 ## Stack
 
@@ -146,6 +146,18 @@ A reservation: `id`, `event_id`, `seats`, `status` (`confirmed` or `cancelled`),
 | DELETE | `/reviews/{id}` | The author or an admin. 204. 403 `NOT_REVIEW_AUTHOR`, 404 `REVIEW_NOT_FOUND` |
 
 Body for create and edit: `rating` (whole number, 1 to 5) and optional `text` (plain text, up to 2000 characters). A review has `id`, `event_id`, `author` (`id`, `display_name`), `rating`, `text`, `created_at` and `updated_at`. Every change recalculates `rating_avg` (two decimals in responses) and `rating_count` on the event in the same transaction.
+
+### Comments
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/events/{id}/comments` | Public. One page of threads, newest first, each with all its `replies`, oldest first: `page`, `page_size`. `total` counts threads. 404 `EVENT_NOT_FOUND` |
+| POST | `/events/{id}/comments` | Signed in. `body` and optional `parent_id`. 201. 409 `EVENT_CANCELLED` or `EVENT_NOT_PUBLISHED`, 422 `REPLY_TO_REPLY`, 404 `EVENT_NOT_FOUND` or `COMMENT_NOT_FOUND` |
+| PUT | `/comments/{id}` | The author. `body`. Sets `edited_at`. 403 `NOT_COMMENT_AUTHOR` |
+| DELETE | `/comments/{id}` | The author or an admin. 204. 403 `NOT_COMMENT_AUTHOR` |
+| POST | `/comments/{id}/hide`, `/comments/{id}/unhide` | The organizer of the event or an admin. 200, also when nothing changes. 403 `NOT_COMMENT_MODERATOR` |
+
+`body` is plain text, 1 to 1000 characters. A comment has `id`, `event_id`, `parent_id`, `author` (`id`, `display_name`), `body`, `is_deleted`, `is_hidden`, `edited_at` and `created_at`. A deleted comment with replies stays as a placeholder with `is_deleted: true` and no `author` or `body`. Only moderators receive hidden comments; for everyone else they answer 404 `COMMENT_NOT_FOUND`.
 
 ### Health
 

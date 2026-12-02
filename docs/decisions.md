@@ -295,3 +295,15 @@ Each entry records a choice the brief left open or changed: the date, the decisi
 - **Decision:** The section shows once the event has ended, below the facts. The caller's own review, or the form, comes first and is left out of the list. More reviews load with a "Show more reviews" button (10 at a time), not with a page in the URL. The rating input is five radio buttons. Cards show the rating only when there are reviews.
 - **Reason:** The same page will also hold comments, and two page numbers in one URL are confusing. Radio buttons work with a keyboard and screen readers without extra code.
 - **Rejected:** Clickable stars (custom keyboard handling), infinite scroll (the footer and comments would be hard to reach).
+
+## 2026-12-02: Comments
+
+- **Decision:** A top-level comment keeps an internal `reply_count`. Adding and deleting a reply change it in the same transaction. A deleted comment with replies loses its text and author in the database too, and disappears when its last reply is deleted. It takes no more actions (404). For everyone except moderators, a hidden top-level comment takes its replies with it, and its author can no longer edit or delete it. Admins may delete but not edit other people's comments; organizers may only hide them. A cancelled event keeps its comments and takes no new ones. All replies of a thread are returned with it. The index is `event_id, parent_id, created_at, _id` instead of the brief's `event_id, created_at`, because lists always filter on `parent_id`. Deleting an event deletes its comments.
+- **Reason:** A reply and a delete of its parent both write the parent, so MongoDB makes one wait for the other and a reply is never left without a parent. The brief says hidden comments are shown to nobody but moderators; replies to a comment nobody can see make no sense, and a "hidden" label would still reveal it.
+- **Rejected:** Counting replies at delete time (a reply inserted at that moment is missed), keeping the text of deleted comments (the user asked for it to be gone), a page of replies per thread (more requests for a case that is rare at this size).
+
+## 2026-12-02: Comments in the browser
+
+- **Decision:** One `CommentForm` serves new comments, replies and edits. A form that opens on request takes the focus. Threads load ten at a time with "Show more comments", like reviews. The query key is `['comments', eventId]`, not nested under `events` as the brief suggests.
+- **Reason:** A new comment changes nothing else on the page, so refreshing the event and its lists would be wasted requests.
+- **Rejected:** Optimistic posting (the text stays in the form until the server has it, so nothing is lost on an error).
