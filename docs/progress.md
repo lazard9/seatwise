@@ -11,7 +11,7 @@ Where the project stands. Update this file at the end of every work session and 
 | 2 | Events | Done |
 | 3 | Reservations | Done |
 | 4 | Favorites | Done |
-| 5 | Reviews | Not started |
+| 5 | Reviews | Done |
 | 6 | Comments | Not started |
 | 7 | Reserved seating | Not started |
 | 8 | Delivery | Not started |
@@ -62,9 +62,18 @@ At the end: 393 backend tests, 239 frontend tests.
 
 At the end: 411 backend tests, 256 frontend tests.
 
+## Phase 5: Reviews (done)
+
+1. [x] Fix: cached answers are reset whenever the user changes, also when the session expires
+2. [x] Fix: backend times are whole milliseconds, so a created document and a later read agree
+3. [x] Backend: create, edit, delete and list reviews, `my_review` on the event page, `rating_avg` and `rating_count` computed in the same transaction, concurrency tests. `scripts.seed_events` adds reservations for past events. 445 backend tests
+4. [x] Frontend: reviews on the page of an ended event (form, edit, delete, "Show more"), rating on cards. 282 frontend tests
+
+At the end: 445 backend tests, 282 frontend tests.
+
 ## Next step
 
-Phase 5: reviews. Who may review (a confirmed reservation, after the event ended), `rating_avg` and `rating_count` kept in a transaction, edit and delete.
+Phase 6: comments. Threads one level deep, edit, delete with a placeholder when there are replies, hide and unhide by the organizer and admins.
 
 ## Local environment
 

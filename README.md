@@ -11,7 +11,7 @@ The project is built around the problems the domain forces:
 - **Rules that depend on time and history:** you can review only an event you attended, after it ended.
 - **Moderation:** comments written by one user, hidden by another.
 
-> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phases 1 and 2 done (auth, events with image uploads, organizer pages). Phase 3 (reservations) done: reserving with an atomic seat check, cancelling until the event's deadline, "my reservations" and the organizer's list. Phase 4 (favorites) done. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
+> **Status:** phase 1 done: sign up, sign in with refresh rotation, sign out, roles and the admin users page. Phases 1 and 2 done (auth, events with image uploads, organizer pages). Phase 3 (reservations) done: reserving with an atomic seat check, cancelling until the event's deadline, "my reservations" and the organizer's list. Phase 4 (favorites) done. Phase 5 (reviews) done. See [docs/progress.md](docs/progress.md) for where the work stands and [PROJECT_BRIEF.md](PROJECT_BRIEF.md) for the full specification.
 
 ## Stack
 
@@ -60,7 +60,7 @@ Other roles get 403 `FORBIDDEN_ROLE`. A new role applies on the user's next requ
 | GET | `/events/cities` | Cities of published events, past ones included, in alphabetical order (Č sorts with C) |
 | GET | `/events/tags` | Tags of published events, most used first. `limit` 1 to 100, default 50 |
 | POST | `/events` | Organizer or admin. 201 with a `draft` owned by the caller. 422 `STARTS_IN_PAST` or `UNKNOWN_IMAGE`, 403 `IMAGE_NOT_OWNED` |
-| GET | `/events/{id}` | 200 with the event, `is_favorite` and `my_reservation` (`{id, seats}` of the caller's confirmed reservation, otherwise `null`). 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
+| GET | `/events/{id}` | 200 with the event, `is_favorite` and `my_reservation` (`{id, seats}` of the caller's confirmed reservation, otherwise `null`) and `my_review` (the caller's review, otherwise `null`). 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
 | GET | `/events/by-slug/{slug}` | Same as above, by slug |
 | PUT | `/events/{id}` | Replaces the editable fields. 403 `NOT_EVENT_OWNER`, `EVENT_PAST` or `IMAGE_NOT_OWNED`, 409 `CAPACITY_BELOW_SEATS_TAKEN` or `EVENT_CANCELLED`, 422 `UNKNOWN_IMAGE` |
 | POST | `/events/{id}/publish` | Draft to published. 400 `INVALID_TRANSITION` |
@@ -136,6 +136,17 @@ A reservation: `id`, `event_id`, `seats`, `status` (`confirmed` or `cancelled`),
 
 `GET /events`, `GET /me/favorites` and the two single event reads carry `is_favorite` for the caller; it is `false` without sign-in. Responses to create, edit, publish and cancel do not carry it.
 
+### Reviews
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/events/{id}/reviews` | Public. One page, newest first: `page`, `page_size`. 404 `EVENT_NOT_FOUND` |
+| POST | `/events/{id}/reviews` | Signed in. 201. 403 `EVENT_NOT_ENDED`, `NOT_ATTENDED` (no confirmed reservation) or `OWN_EVENT`, 409 `ALREADY_REVIEWED`, 404 `EVENT_NOT_FOUND` |
+| PUT | `/reviews/{id}` | The author. 403 `NOT_REVIEW_AUTHOR`, 404 `REVIEW_NOT_FOUND` |
+| DELETE | `/reviews/{id}` | The author or an admin. 204. 403 `NOT_REVIEW_AUTHOR`, 404 `REVIEW_NOT_FOUND` |
+
+Body for create and edit: `rating` (whole number, 1 to 5) and optional `text` (plain text, up to 2000 characters). A review has `id`, `event_id`, `author` (`id`, `display_name`), `rating`, `text`, `created_at` and `updated_at`. Every change recalculates `rating_avg` (two decimals in responses) and `rating_count` on the event in the same transaction.
+
 ### Health
 
 | Method | Path | Notes |
@@ -184,7 +195,7 @@ Registration always creates an attendee. To get other roles (from `backend/`):
 ```bash
 uv run python -m scripts.seed_users --password <password>          # admin@, organizer@, attendee@example.com
 uv run python -m scripts.set_role --email you@example.com --role admin  # an account that already exists
-uv run python -m scripts.seed_events                                # 14 sample events by organizer@example.com
+uv run python -m scripts.seed_events                                # 14 sample events by organizer@example.com, reservations for the past ones
 ```
 
 The sample events have dates relative to today: twelve upcoming (one a draft, one with only four seats), two in the past for the archive. Running it again skips the titles that exist.

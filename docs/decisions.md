@@ -271,3 +271,27 @@ Each entry records a choice the brief left open or changed: the date, the decisi
 - **Decision:** The heart changes at once in every cached list and event page. If the server refuses, only that event goes back, and the reason shows beside the heart. Clicks on one heart are sent one by one (mutation `scope`). Queries are refreshed when the last running heart finishes. The heart is a toggle button with a constant name and `aria-pressed`, placed beside the card's link. Guests do not see it. After sign in or sign up all cached queries are dropped.
 - **Reason:** Restoring a whole snapshot would also undo another heart clicked in the meantime. Without an order, a quick save and remove could reach the server reversed. A guest's cached event lacks the user's reservation and favorites, and stayed on screen for up to 30 seconds after signing in.
 - **Rejected:** A heart for guests that leads to sign in (24 more tab stops per page), optimistic reserving (see "Reservations in the browser").
+
+## 2026-12-02: Cached answers follow the user
+
+- **Decision:** One subscription to the auth store resets every query when the user's id changes. Queries on screen are fetched again. Login, register and sign out no longer clear the cache themselves. This replaces the last sentence of the decision in "The heart in the browser".
+- **Reason:** An expired session, or another tab signing in as someone else, changed the user without clearing anything. A new token for the same user must not cause a reload.
+- **Rejected:** `removeQueries` or `clear` (a mounted page keeps showing its old answer and does not ask again).
+
+## 2026-12-02: Times in whole milliseconds
+
+- **Decision:** `utcnow()` drops microseconds.
+- **Reason:** MongoDB stores milliseconds, so the response to a create differed from every later read of the same document.
+- **Rejected:** Reading each document again after writing it.
+
+## 2026-12-02: Reviews
+
+- **Decision:** The reservation is checked inside the transaction that inserts the review. `rating_avg` and `rating_count` are computed from the reviews with an aggregation in that transaction, and the average is stored unrounded. Editing needs only authorship, so an author can still correct a review after the event was cancelled. Admins may delete but not edit someone else's review. `my_review` is on the event page only.
+- **Reason:** Every review change writes the event document, so concurrent changes conflict and MongoDB retries one of them. A rounded average could come out unchanged, and MongoDB skips a write that changes nothing, so the conflict would be missed.
+- **Rejected:** Adjusting the average with running sums (a mistake would stay forever), computing it on each read (slow, and lists sort by it).
+
+## 2026-12-02: Reviews in the browser
+
+- **Decision:** The section shows once the event has ended, below the facts. The caller's own review, or the form, comes first and is left out of the list. More reviews load with a "Show more reviews" button (10 at a time), not with a page in the URL. The rating input is five radio buttons. Cards show the rating only when there are reviews.
+- **Reason:** The same page will also hold comments, and two page numbers in one URL are confusing. Radio buttons work with a keyboard and screen readers without extra code.
+- **Rejected:** Clickable stars (custom keyboard handling), infinite scroll (the footer and comments would be hard to reach).
