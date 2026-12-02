@@ -49,6 +49,9 @@ export function UserMenu() {
       <Link to="/me/reservations" className={linkClass}>
         My reservations
       </Link>
+      <Link to="/me/favorites" className={linkClass}>
+        My favorites
+      </Link>
       {permissions.createEvent(user) && (
         <Link to="/organizer/events" className={linkClass}>
           My events

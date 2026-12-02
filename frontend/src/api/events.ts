@@ -1,5 +1,13 @@
 import { api } from './client'
-import type { Category, EventDetail, EventItem, EventSort, EventWrite, Page } from './types'
+import type {
+  Category,
+  ChangedEvent,
+  EventDetail,
+  EventItem,
+  EventSort,
+  EventWrite,
+  Page,
+} from './types'
 
 export interface EventListParams {
   page?: number | undefined
@@ -35,25 +43,25 @@ export async function getEvent(id: string): Promise<EventDetail> {
 }
 
 /** Creates a draft owned by the caller. */
-export async function createEvent(body: EventWrite): Promise<EventItem> {
-  const { data } = await api.post<EventItem>('/events', body)
+export async function createEvent(body: EventWrite): Promise<ChangedEvent> {
+  const { data } = await api.post<ChangedEvent>('/events', body)
   return data
 }
 
-export async function updateEvent(id: string, body: EventWrite): Promise<EventItem> {
-  const { data } = await api.put<EventItem>(`/events/${encodeURIComponent(id)}`, body)
+export async function updateEvent(id: string, body: EventWrite): Promise<ChangedEvent> {
+  const { data } = await api.put<ChangedEvent>(`/events/${encodeURIComponent(id)}`, body)
   return data
 }
 
 /** Draft to published. */
-export async function publishEvent(id: string): Promise<EventItem> {
-  const { data } = await api.post<EventItem>(`/events/${encodeURIComponent(id)}/publish`)
+export async function publishEvent(id: string): Promise<ChangedEvent> {
+  const { data } = await api.post<ChangedEvent>(`/events/${encodeURIComponent(id)}/publish`)
   return data
 }
 
 /** Cancels the event and every reservation on it. */
-export async function cancelEvent(id: string): Promise<EventItem> {
-  const { data } = await api.post<EventItem>(`/events/${encodeURIComponent(id)}/cancel`)
+export async function cancelEvent(id: string): Promise<ChangedEvent> {
+  const { data } = await api.post<ChangedEvent>(`/events/${encodeURIComponent(id)}/cancel`)
   return data
 }
 
@@ -72,6 +80,7 @@ export const eventsKeys = {
   all: ['events'] as const,
   lists: ['events', 'list'] as const,
   list: (params: EventListParams) => ['events', 'list', params] as const,
+  slugs: ['events', 'slug'] as const,
   bySlug: (slug: string) => ['events', 'slug', slug] as const,
   detail: (id: string) => ['events', 'id', id] as const,
   cities: ['events', 'cities'] as const,

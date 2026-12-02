@@ -94,9 +94,14 @@ export interface EventItem {
   rating_avg: number
   rating_count: number
   is_past: boolean
+  /** Saved by the caller; false for guests. */
+  is_favorite: boolean
   created_at: string
   updated_at: string
 }
+
+/** What create, edit, publish and cancel return: the event without the caller's own fields. */
+export type ChangedEvent = Omit<EventItem, 'is_favorite'>
 
 /** Body of POST /events and PUT /events/{id}. The backend owns every other field. */
 export interface EventWrite {

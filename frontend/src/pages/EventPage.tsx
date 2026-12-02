@@ -6,6 +6,7 @@ import { type ReactNode, useMemo } from 'react'
 import { eventsKeys, getEventBySlug } from '../api/events'
 import type { EventDetail, EventItem } from '../api/types'
 import { EventArt } from '../components/events/EventArt'
+import { FavoriteButton } from '../components/events/FavoriteButton'
 import { ReservationPanel } from '../components/reservations/ReservationPanel'
 import { FormError } from '../components/ui/FormError'
 import { useAuthStore } from '../store/auth'
@@ -84,6 +85,8 @@ function EventDetails({ event }: { event: EventDetail }) {
             Edit event
           </Link>
         )}
+
+        <FavoriteButton event={event} variant="text" />
 
         <EventArt image={event.image} category={event.category} shape="wide" />
 

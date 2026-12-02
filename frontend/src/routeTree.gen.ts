@@ -18,6 +18,7 @@ import { Route as OrganizerRouteRouteImport } from './routes/organizer/route'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as EventsSlugRouteImport } from './routes/events/$slug'
+import { Route as MeFavoritesRouteImport } from './routes/me/favorites'
 import { Route as MeReservationsRouteImport } from './routes/me/reservations'
 import { Route as OrganizerEventsIndexRouteImport } from './routes/organizer/events/index'
 import { Route as OrganizerEventsNewRouteImport } from './routes/organizer/events/new'
@@ -69,6 +70,11 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
   path: '/events/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeFavoritesRoute = MeFavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => MeRouteRoute,
+} as any)
 const MeReservationsRoute = MeReservationsRouteImport.update({
   id: '/reservations',
   path: '/reservations',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/favorites': typeof MeFavoritesRoute
   '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/favorites': typeof MeFavoritesRoute
   '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events': typeof OrganizerEventsIndexRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/admin/users': typeof AdminUsersRoute
   '/events/$slug': typeof EventsSlugRoute
+  '/me/favorites': typeof MeFavoritesRoute
   '/me/reservations': typeof MeReservationsRoute
   '/organizer/events/new': typeof OrganizerEventsNewRoute
   '/organizer/events/': typeof OrganizerEventsIndexRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/favorites'
     | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events/'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/favorites'
     | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/users'
     | '/events/$slug'
+    | '/me/favorites'
     | '/me/reservations'
     | '/organizer/events/new'
     | '/organizer/events/'
@@ -272,6 +284,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me/favorites': {
+      id: '/me/favorites'
+      path: '/favorites'
+      fullPath: '/me/favorites'
+      preLoaderRoute: typeof MeFavoritesRouteImport
+      parentRoute: typeof MeRouteRoute
+    }
     '/me/reservations': {
       id: '/me/reservations'
       path: '/reservations'
@@ -323,10 +342,12 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 )
 
 interface MeRouteRouteChildren {
+  MeFavoritesRoute: typeof MeFavoritesRoute
   MeReservationsRoute: typeof MeReservationsRoute
 }
 
 const MeRouteRouteChildren: MeRouteRouteChildren = {
+  MeFavoritesRoute: MeFavoritesRoute,
   MeReservationsRoute: MeReservationsRoute,
 }
 

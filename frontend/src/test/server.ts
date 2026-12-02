@@ -69,6 +69,7 @@ export function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     rating_avg: 0,
     rating_count: 0,
     is_past: false,
+    is_favorite: false,
     created_at: '2026-11-20T10:00:00Z',
     updated_at: '2026-11-20T10:00:00Z',
     ...overrides,

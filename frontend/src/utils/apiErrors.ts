@@ -29,7 +29,7 @@ const MESSAGES: Record<string, string> = {
   EVENT_NOT_FOUND: 'This event no longer exists.',
   NOT_EVENT_OWNER: 'Only the organizer of this event can change it.',
   EVENT_PAST: 'This event has ended and can no longer be changed.',
-  EVENT_CANCELLED: 'This event was cancelled and can no longer be changed.',
+  EVENT_CANCELLED: 'This event was cancelled.',
   INVALID_TRANSITION: 'The event changed in the meantime. Reload the page.',
   STARTS_IN_PAST: 'The start must be in the future.',
   CAPACITY_BELOW_SEATS_TAKEN: 'There are more seats reserved than this.',
