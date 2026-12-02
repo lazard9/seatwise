@@ -9,11 +9,10 @@ from pymongo import ASCENDING, DESCENDING
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
-from app.errors import Conflict
 from app.ids import parse_object_id
-from app.models.events import EventStatus, When
+from app.models.events import When
 from app.models.favorites import FavoritesQuery
-from app.services.events import EventDoc, get_event
+from app.services.events import EventDoc, get_event, require_published
 from app.services.users import UserDoc
 from app.utils.time import utcnow
 
@@ -23,10 +22,7 @@ type Db = AsyncDatabase[dict[str, Any]]
 async def add_favorite(db: Db, event_id: str, user: UserDoc) -> None:
     """Save a published event, past or future. Saving it again changes nothing."""
     event = await get_event(db.events, event_id, user)
-    if event["status"] == EventStatus.CANCELLED.value:
-        raise Conflict("This event was cancelled", code="EVENT_CANCELLED")
-    if event["status"] != EventStatus.PUBLISHED.value:
-        raise Conflict("This event is not published yet", code="EVENT_NOT_PUBLISHED")
+    require_published(event)
     # Two upserts at once can both try to insert. The loser finds the row already there,
     # which is what the caller asked for.
     with contextlib.suppress(DuplicateKeyError):

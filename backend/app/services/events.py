@@ -104,6 +104,14 @@ def _not_found() -> NotFound:
     return NotFound("Event not found", code="EVENT_NOT_FOUND")
 
 
+def require_published(event: EventDoc) -> None:
+    """Cancelled events and drafts take no reservations, favorites or comments."""
+    if event["status"] == EventStatus.CANCELLED.value:
+        raise Conflict("This event was cancelled", code="EVENT_CANCELLED")
+    if event["status"] != EventStatus.PUBLISHED.value:
+        raise Conflict("This event is not published yet", code="EVENT_NOT_PUBLISHED")
+
+
 # Create
 
 

@@ -35,7 +35,7 @@ from app.models.reservations import (
     ReservationStatus,
 )
 from app.models.users import Role
-from app.services.events import EventDoc, get_event, is_past
+from app.services.events import EventDoc, get_event, is_past, require_published
 from app.services.users import UserDoc
 from app.utils.time import utcnow
 
@@ -103,10 +103,7 @@ def _serialize_for_event(doc: ReservationDoc) -> EventReservation:
 
 def _check_open(event: EventDoc, now: datetime) -> None:
     """Reservations are open for published events that have not started."""
-    if event["status"] == EventStatus.CANCELLED.value:
-        raise Conflict("This event was cancelled", code="EVENT_CANCELLED")
-    if event["status"] != EventStatus.PUBLISHED.value:
-        raise Conflict("This event is not published yet", code="EVENT_NOT_PUBLISHED")
+    require_published(event)
     if event["starts_at"] <= now:
         raise Conflict("This event has already started", code="EVENT_STARTED")
 
