@@ -187,6 +187,12 @@ class EventPublic(BaseModel):
     updated_at: datetime
 
 
+class EventListItem(EventPublic):
+    """An event as lists show it. `is_favorite` is false for anonymous callers."""
+
+    is_favorite: bool
+
+
 class MyReservationRef(BaseModel):
     """The caller's confirmed reservation for this event."""
 
@@ -194,7 +200,7 @@ class MyReservationRef(BaseModel):
     seats: int
 
 
-class EventDetail(EventPublic):
+class EventDetail(EventListItem):
     """One event, for the event page: adds what only the signed-in caller sees."""
 
     my_reservation: MyReservationRef | None = None

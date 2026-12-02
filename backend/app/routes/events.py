@@ -5,10 +5,11 @@ from fastapi import APIRouter, Query, status
 from app.auth.dependencies import AdminUser, OptionalUser, OrganizerUser
 from app.database.dependencies import Database
 from app.models.common import Page
-from app.models.events import EventDetail, EventListQuery, EventPublic, EventWrite
+from app.models.events import EventDetail, EventListItem, EventListQuery, EventPublic, EventWrite
 from app.services import events as events_service
+from app.services import favorites as favorites_service
 from app.services import reservations as reservations_service
-from app.services.events import EventDoc, serialize_event
+from app.services.events import EventDoc, serialize_event, serialize_list_item
 from app.services.users import UserDoc
 from app.storage.dependencies import Storages
 from app.utils.time import utcnow
@@ -25,13 +26,14 @@ async def create_event(data: EventWrite, user: OrganizerUser, db: Database) -> E
 @router.get("")
 async def list_events(
     query: Annotated[EventListQuery, Query()], user: OptionalUser, db: Database
-) -> Page[EventPublic]:
+) -> Page[EventListItem]:
     """Published events, upcoming by default. With `mine=true`, the caller's own events in
     every status."""
     docs, total = await events_service.list_events(db.events, query, user)
+    saved = await favorites_service.favorite_ids(db, docs, user)
     now = utcnow()
     return Page(
-        items=[serialize_event(doc, now) for doc in docs],
+        items=[serialize_list_item(doc, is_favorite=doc["_id"] in saved, now=now) for doc in docs],
         total=total,
         page=query.page,
         page_size=query.page_size,
@@ -66,9 +68,10 @@ async def get_event(event_id: str, user: OptionalUser, db: Database) -> EventDet
 
 
 async def _detail(db: Database, doc: EventDoc, user: UserDoc | None) -> EventDetail:
-    """The event plus the caller's own reservation, for the event page."""
+    """The event plus what is the caller's own, for the event page."""
+    saved = await favorites_service.favorite_ids(db, [doc], user)
     return EventDetail(
-        **serialize_event(doc).model_dump(),
+        **serialize_list_item(doc, is_favorite=doc["_id"] in saved).model_dump(),
         my_reservation=await reservations_service.my_reservation(db, doc, user),
     )
 

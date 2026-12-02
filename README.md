@@ -60,7 +60,7 @@ Other roles get 403 `FORBIDDEN_ROLE`. A new role applies on the user's next requ
 | GET | `/events/cities` | Cities of published events, past ones included, in alphabetical order (Č sorts with C) |
 | GET | `/events/tags` | Tags of published events, most used first. `limit` 1 to 100, default 50 |
 | POST | `/events` | Organizer or admin. 201 with a `draft` owned by the caller. 422 `STARTS_IN_PAST` or `UNKNOWN_IMAGE`, 403 `IMAGE_NOT_OWNED` |
-| GET | `/events/{id}` | 200 with the event and `my_reservation` (`{id, seats}` of the caller's confirmed reservation, otherwise `null`). 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
+| GET | `/events/{id}` | 200 with the event, `is_favorite` and `my_reservation` (`{id, seats}` of the caller's confirmed reservation, otherwise `null`). 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
 | GET | `/events/by-slug/{slug}` | Same as above, by slug |
 | PUT | `/events/{id}` | Replaces the editable fields. 403 `NOT_EVENT_OWNER`, `EVENT_PAST` or `IMAGE_NOT_OWNED`, 409 `CAPACITY_BELOW_SEATS_TAKEN` or `EVENT_CANCELLED`, 422 `UNKNOWN_IMAGE` |
 | POST | `/events/{id}/publish` | Draft to published. 400 `INVALID_TRANSITION` |
@@ -125,6 +125,16 @@ A reservation: `id`, `event_id`, `seats`, `status` (`confirmed` or `cancelled`),
 - The seat check is one conditional update on the event inside a transaction: it raises `seats_taken` only while the new seats fit, then the reservation is inserted. Twelve requests for the last five seats give five reservations and seven `EVENT_FULL`; a test checks this.
 - One confirmed reservation per user and event, guarded by a unique partial index. After cancelling, the user may reserve again.
 - Cancelling an event cancels its confirmed reservations with `cancelled_by: organizer`; their seats stay taken, since the event is not happening.
+
+### Favorites
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| PUT | `/me/favorites/{event_id}` | Signed in. Saves a published event, past or future. 204, also when it is already saved. 409 `EVENT_CANCELLED` or `EVENT_NOT_PUBLISHED`, 404 `EVENT_NOT_FOUND`, 400 `INVALID_ID` |
+| DELETE | `/me/favorites/{event_id}` | Signed in. 204, also when it was not saved. Works for cancelled events too |
+| GET | `/me/favorites` | Signed in. One page of saved events, cancelled ones included. `when=upcoming` (default, soonest first) or `past` (latest first), `page`, `page_size` |
+
+`GET /events`, `GET /me/favorites` and the two single event reads carry `is_favorite` for the caller; it is `false` without sign-in. Responses to create, edit, publish and cancel do not carry it.
 
 ### Health
 

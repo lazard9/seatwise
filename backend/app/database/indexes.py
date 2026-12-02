@@ -44,6 +44,16 @@ INDEXES: dict[str, list[IndexModel]] = {
         # "My reservations".
         IndexModel([("user_id", ASCENDING), ("created_at", DESCENDING)], name="user_created_at"),
     ],
+    "favorites": [
+        # One row per user and event; also serves the caller's list and `is_favorite`.
+        IndexModel(
+            [("user_id", ASCENDING), ("event_id", ASCENDING)],
+            unique=True,
+            name="user_event_unique",
+        ),
+        # Deleting an event removes its favorites.
+        IndexModel([("event_id", ASCENDING)], name="event_id"),
+    ],
     "refresh_tokens": [
         IndexModel([("token_hash", ASCENDING)], unique=True, name="token_hash_unique"),
         IndexModel([("family_id", ASCENDING)], name="family_id"),

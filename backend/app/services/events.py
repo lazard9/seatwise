@@ -15,6 +15,7 @@ from app.errors import BadRequest, Conflict, Forbidden, NotFound, Unauthorized, 
 from app.ids import parse_object_id
 from app.models.events import (
     Category,
+    EventListItem,
     EventListQuery,
     EventPublic,
     EventSort,
@@ -77,6 +78,12 @@ def serialize_event(doc: EventDoc, now: datetime | None = None) -> EventPublic:
         created_at=doc["created_at"],
         updated_at=doc["updated_at"],
     )
+
+
+def serialize_list_item(
+    doc: EventDoc, *, is_favorite: bool, now: datetime | None = None
+) -> EventListItem:
+    return EventListItem(**serialize_event(doc, now).model_dump(), is_favorite=is_favorite)
 
 
 def _is_admin(user: UserDoc | None) -> bool:
@@ -406,6 +413,7 @@ async def delete_event(db: Db, storages: Storages, event_id: str) -> None:
         if await db.reservations.find_one({"event_id": oid}, {"_id": 1}, session=session):
             return _DeleteOutcome.HAS_RESERVATIONS, None
         await db.events.delete_one({"_id": oid}, session=session)
+        await db.favorites.delete_many({"event_id": oid}, session=session)
         return _DeleteOutcome.DELETED, event.get("image")
 
     outcome, image = await run_in_transaction(db, delete)
