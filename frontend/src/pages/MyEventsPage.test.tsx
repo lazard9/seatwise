@@ -75,8 +75,9 @@ describe('my events: list', () => {
       'href',
       '/events/draft-night',
     )
-    expect(calls[0]?.get('mine')).toBe('true')
-    expect(calls[0]?.get('when')).toBe('upcoming')
+    // The last call: a late request from the previous test can arrive first.
+    expect(calls.at(-1)?.get('mine')).toBe('true')
+    expect(calls.at(-1)?.get('when')).toBe('upcoming')
     expect(within(row('Draft night')).getByText('Draft')).toBeInTheDocument()
     expect(within(row('Jazz Night')).getByText(/162 of 200 seats taken/)).toBeInTheDocument()
     expect(within(row('Gone')).getByText('Cancelled')).toBeInTheDocument()
