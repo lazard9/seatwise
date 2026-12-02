@@ -15,6 +15,7 @@ import {
 } from '../../validation/reviews'
 import { Button } from '../ui/Button'
 import { FormError } from '../ui/FormError'
+import { TextArea } from '../ui/TextArea'
 
 interface ReviewFormProps {
   event: EventDetail
@@ -74,24 +75,12 @@ export function ReviewForm({ event, review, onDone }: ReviewFormProps) {
           </p>
         )}
       </fieldset>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium text-ink">
-          Review (optional)
-        </label>
-        <textarea
-          id={id}
-          rows={4}
-          aria-invalid={errors.text ? true : undefined}
-          aria-describedby={errors.text ? `${id}-text-error` : undefined}
-          className="border border-rule bg-transparent px-3 py-2 text-ink aria-invalid:border-danger"
-          {...form.register('text')}
-        />
-        {errors.text && (
-          <p id={`${id}-text-error`} className="text-sm text-danger">
-            {errors.text.message}
-          </p>
-        )}
-      </div>
+      <TextArea
+        label="Review (optional)"
+        rows={4}
+        error={errors.text?.message}
+        {...form.register('text')}
+      />
       <div className="flex flex-wrap items-center gap-5">
         <Button type="submit" disabled={save.isPending}>
           {save.isPending ? 'Saving…' : review ? 'Save changes' : 'Post review'}
